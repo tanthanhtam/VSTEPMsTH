@@ -1,0 +1,3506 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="handbook">
+  <title>VSTEP Full Test Offline — Mô phỏng thi thử 4 kỹ năng</title>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Handbook style tokens */
+      --background: #ffffff;
+      --surface-container-low: #f3f2f1;
+      --surface-container: #e8e7e5;
+      --surface-container-high: #dbdad9;
+
+      --on-surface: #0b0c0c;
+      --on-surface-variant: #505a5f;
+
+      --outline: #0b0c0c;
+      --outline-variant: #b1b4b6;
+
+      --primary: #162e51;
+      --on-primary: #ffffff;
+      --primary-container: #d2e2f1;
+      --on-primary-container: #0c2d4a;
+      --secondary: #4c2c92;
+      --tertiary: #1a569e;
+      --error: #d4351c;
+      --on-error: #ffffff;
+
+      --data-1: #1a569e;
+      --data-2: #c75a0a;
+      --data-3: #28a197;
+      --data-4: #4c2c92;
+      --data-context: #b1b4b6;
+
+      --font-headline: 'Public Sans', sans-serif;
+      --font-body: 'Public Sans', sans-serif;
+      --font-label: 'Public Sans', sans-serif;
+
+      --rounded: 0;
+      --rounded-lg: 0;
+      --rounded-full: 0;
+
+      --top-index-rule: 6px solid var(--primary);
+      --inset-rule: 5px solid var(--tertiary);
+      --inset-error-rule: 5px solid var(--error);
+      --inset-positive-rule: 5px solid var(--positive);
+      --button-ground: 0 2px 0 #091526;
+      --button-ground-secondary: 0 2px 0 #858686;
+      --focus-yellow: #ffdd00;
+      --focus-ring: 3px solid var(--focus-yellow);
+      --focus-bar: inset 0 0 0 2px var(--on-surface);
+      --focus-underline: 0 -2px var(--focus-yellow), 0 4px var(--on-surface);
+
+      /* 2. Shared semantic & scale tokens */
+      --positive: #00703c;
+      --on-positive: #ffffff;
+      --positive-container: #cce2d8;
+      --warning: #9a3412;
+      --warning-container: #fef3c7;
+      --error-container: #fde8e5;
+      --focus: var(--primary);
+
+      /* Focused Tool / Dashboard tighter scale */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Top index header (Handbook Treatment 1) */
+    .index-header {
+      border-top: var(--top-index-rule);
+      border-bottom: 1px solid var(--on-surface);
+      padding: var(--space-sm) 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .index-header__meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .app-title-block {
+      padding: var(--space-md) 0 var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    h1 {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    h2 {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      margin: 0 0 var(--space-sm) 0;
+    }
+
+    h3 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      line-height: 1.25;
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    .lede {
+      color: var(--on-surface-variant);
+      margin: 0;
+      max-width: 65ch;
+    }
+
+    /* Badges & Status Tags */
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 800;
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .step-heading {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px var(--space-sm);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-radius: var(--rounded-full);
+      white-space: nowrap;
+    }
+
+    .status-tag--positive {
+      background: var(--positive-container);
+      color: var(--on-surface);
+    }
+
+    .status-tag--warning {
+      background: var(--warning-container);
+      color: var(--on-surface);
+    }
+
+    .status-tag--error {
+      background: var(--error-container);
+      color: var(--on-surface);
+    }
+
+    .status-tag--neutral {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    /* Inset callouts (Handbook Treatment 2) */
+    .inset {
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .inset--error {
+      border-left: var(--inset-error-rule);
+      background: var(--error-container);
+    }
+
+    .inset--positive {
+      border-left: var(--inset-positive-rule);
+      background: var(--positive-container);
+    }
+
+    /* Grounded action buttons (Handbook Treatment 3) */
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      line-height: 1.2;
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 0;
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      box-shadow: var(--button-ground);
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+    }
+
+    .button:hover:not(:disabled) {
+      background: var(--tertiary);
+    }
+
+    .button:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .button--secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: var(--button-ground-secondary);
+      border: 1px solid var(--outline-variant);
+    }
+
+    .button--secondary:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+
+    .button--danger {
+      background: var(--background);
+      color: var(--error);
+      border: 2px solid var(--error);
+      box-shadow: var(--button-ground-secondary);
+    }
+
+    .button--danger:hover:not(:disabled) {
+      background: var(--error-container);
+    }
+
+    .button--sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.875rem;
+    }
+
+    .button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Yellow focus state (Handbook Treatment 4) */
+    .button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    .part-tab:focus-visible,
+    .q-pill:focus-visible,
+    .option-label:focus-within {
+      outline: var(--focus-ring);
+      outline-offset: 0;
+      box-shadow: var(--focus-bar);
+    }
+
+    /* Form fields */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-weight: 700;
+      color: var(--on-surface);
+      font-size: var(--body-size);
+    }
+
+    .field-hint {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    .input-control,
+    .textarea-control,
+    .select-control {
+      width: 100%;
+      background: var(--background);
+      color: var(--on-surface);
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+    }
+
+    .select-control {
+      padding-right: var(--space-xl);
+    }
+
+    .textarea-control {
+      min-height: 220px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Lobby 2/3 + 1/3 layout */
+    .lobby-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .section-block {
+      padding-bottom: var(--space-lg);
+      border-bottom: 1px solid var(--outline-variant);
+      margin-bottom: var(--space-lg);
+    }
+
+    .section-block:last-child {
+      border-bottom: 0;
+      margin-bottom: 0;
+    }
+
+    /* Summary list */
+    .summary-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--outline-variant);
+    }
+
+    .summary-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      padding: var(--space-sm) 0;
+      border-bottom: 1px solid var(--outline-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .summary-list strong {
+      color: var(--on-surface);
+    }
+
+    /* Webcam & Audio Check */
+    .device-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+
+    .webcam-box {
+      border: 2px solid var(--outline);
+      background: var(--surface-container-low);
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      padding: var(--space-md);
+      gap: var(--space-sm);
+    }
+
+    .webcam-video {
+      width: 100%;
+      max-height: 220px;
+      background: var(--on-surface);
+      display: none;
+      object-fit: cover;
+    }
+
+    .webcam-snapshot {
+      width: 100%;
+      max-height: 220px;
+      display: none;
+      object-fit: cover;
+      border: 1px solid var(--outline-variant);
+    }
+
+    /* Audio player */
+    .audio-bar {
+      background: var(--surface-container-low);
+      border-left: var(--inset-rule);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .audio-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .audio-progress {
+      flex: 1;
+      min-width: 140px;
+      accent-color: var(--primary);
+      height: 6px;
+      cursor: pointer;
+    }
+
+    .tabular-readout {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 0.875rem;
+    }
+
+    .mic-meter {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      overflow: hidden;
+    }
+
+    .mic-meter__fill {
+      height: 100%;
+      width: 0%;
+      background: var(--tertiary);
+      transition: width var(--dur-micro) linear;
+    }
+
+    /* Exam Top Bar & Skill Stepper */
+    .exam-status-strip {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: center;
+      background: var(--surface-container-low);
+      border-bottom: 2px solid var(--on-surface);
+      padding: var(--space-md);
+    }
+
+    .skill-stepper {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+
+    .skill-step {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: var(--space-sm);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+    }
+
+    .skill-step--active {
+      border: 2px solid var(--primary);
+      background: var(--primary-container);
+    }
+
+    .skill-step--locked {
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+    }
+
+    .skill-step__title {
+      font-weight: 700;
+      font-size: 0.875rem;
+    }
+
+    .skill-step__meta {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-box {
+      border-left: var(--inset-rule);
+      background: var(--background);
+      padding: var(--space-sm) var(--space-md);
+      min-width: 170px;
+    }
+
+    .timer-box--urgent {
+      border-left: var(--inset-error-rule);
+      background: var(--error-container);
+    }
+
+    .timer-box__label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-surface-variant);
+    }
+
+    .timer-box__value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Part navigation & Question palette */
+    .part-nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .part-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .part-tab {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .part-tab--active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .q-palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: var(--space-sm);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+    }
+
+    .q-pill {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface);
+      font-weight: 700;
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .q-pill--answered {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--tertiary);
+    }
+
+    .q-pill--current {
+      border: 2px solid var(--primary);
+    }
+
+    /* Reading Split Layout */
+    .reading-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .reading-passage {
+      background: var(--surface-container-low);
+      border-left: var(--inset-rule);
+      padding: var(--space-lg);
+      max-height: 68vh;
+      overflow-y: auto;
+    }
+
+    .reading-passage p {
+      margin: 0 0 var(--space-md) 0;
+      max-width: 65ch;
+    }
+
+    .reading-questions {
+      max-height: 68vh;
+      overflow-y: auto;
+      padding-right: var(--space-xs);
+    }
+
+    /* Question Items */
+    .question-card {
+      padding: var(--space-md) 0;
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .question-card:last-child {
+      border-bottom: 0;
+    }
+
+    .question-stem {
+      font-weight: 700;
+      margin-bottom: var(--space-sm);
+      max-width: 65ch;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      cursor: pointer;
+    }
+
+    .option-label:hover {
+      background: var(--surface-container-low);
+    }
+
+    .option-label--selected {
+      background: var(--primary-container);
+      border-color: var(--tertiary);
+    }
+
+    .option-label input[type="radio"] {
+      margin-top: 4px;
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      accent-color: var(--primary);
+    }
+
+    /* Writing & Speaking Layout */
+    .writing-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .word-counter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-top: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .speaking-mindmap {
+      margin: var(--space-md) 0;
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-md);
+      overflow-x: auto;
+    }
+
+    /* Bottom exam action bar */
+    .exam-action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: 2px solid var(--on-surface);
+    }
+
+    /* Results View */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .kpi-panel {
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+    }
+
+    .kpi-panel__label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-surface-variant);
+    }
+
+    .kpi-panel__value {
+      font-size: var(--headline-size);
+      font-weight: 800;
+      line-height: 1.15;
+      margin: var(--space-xs) 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-panel__desc {
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+
+    .rubric-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rubric-table th,
+    .rubric-table td {
+      text-align: left;
+      padding: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+
+    .rubric-table th {
+      border-bottom: 2px solid var(--on-surface);
+      font-weight: 700;
+    }
+
+    .rubric-table td.num,
+    .rubric-table th.num {
+      text-align: right;
+    }
+
+    .inline-confirm-box {
+      border-left: var(--inset-error-rule);
+      background: var(--error-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .mono-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8125rem;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 900px) {
+      .lobby-layout,
+      .reading-split,
+      .writing-grid,
+      .device-grid {
+        grid-template-columns: 1fr;
+      }
+      .reading-passage,
+      .reading-questions {
+        max-height: none;
+      }
+      .skill-stepper {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-sm);
+      }
+      .form-grid,
+      .skill-stepper,
+      .exam-status-strip {
+        grid-template-columns: 1fr;
+      }
+      .timer-box {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Top Index Header (Handbook) -->
+    <header>
+      <div class="index-header">
+        <span>HỆ THỐNG THI THỬ VSTEP OFFLINE · BẬC 3–5 (B1–C1)</span>
+        <div class="index-header__meta">
+          <span id="header-candidate-badge" class="status-tag status-tag--neutral">Thí sinh: Chưa đăng nhập</span>
+          <span id="header-mode-badge" class="status-tag">Chế độ: Thi chuẩn</span>
+        </div>
+      </div>
+      <div class="app-title-block">
+        <h1 id="main-page-title">Bài thi đánh giá năng lực tiếng Anh VSTEP (4 Kỹ năng)</h1>
+        <p class="lede" id="main-page-subtitle">Mô phỏng quy trình thi trên máy tính: Listening (47 phút), Reading (60 phút), Writing (60 phút), Speaking (12 phút) với bộ đề mô-đun và chấm điểm trắc nghiệm tự động.</p>
+      </div>
+    </header>
+
+    <!-- Resume Banner (Shown when saved session state exists) -->
+    <section id="resume-banner" class="inset hidden" aria-live="polite">
+      <h3>Phát hiện phiên thi đang làm dở</h3>
+      <p id="resume-banner-text">Hệ thống đã khôi phục dữ liệu làm bài từ lần truy cập trước.</p>
+      <div class="button-row">
+        <button type="button" class="button button--sm" onclick="resumeSavedExam()">Tiếp tục phiên thi đã lưu</button>
+        <button type="button" class="button button--secondary button--sm" onclick="armResetExam(this)">Xóa dữ liệu cũ &amp; làm lại</button>
+      </div>
+    </section>
+
+    <!-- VIEW 1: LOBBY / ĐĂNG NHẬP & KIỂM TRA THIẾT BỊ -->
+    <main id="view-lobby">
+      <div class="lobby-layout">
+        <!-- Left 2/3 Column -->
+        <div>
+          <!-- Step 1: Candidate Info & Webcam -->
+          <section class="section-block">
+            <div class="step-heading">
+              <span class="step-badge">1</span>
+              <h2>Thông tin thí sinh &amp; Xác thực hình ảnh</h2>
+            </div>
+
+            <div class="inset" style="margin-bottom: var(--space-md);">
+              <strong>Lưu ý xác thực:</strong> Yêu cầu chụp hình khi thi chính thức; khi thi thử offline bạn có thể bỏ qua bước tìm webcam.
+            </div>
+
+            <div class="device-grid" style="margin-bottom: var(--space-md);">
+              <div class="webcam-box">
+                <video id="webcam-video" class="webcam-video" autoplay playsinline muted></video>
+                <img id="webcam-snapshot" class="webcam-snapshot" alt="Ảnh xác thực thí sinh">
+                <div id="webcam-status" class="field-hint">Chưa kích hoạt webcam (tùy chọn khi thi thử).</div>
+                <div class="button-row">
+                  <button type="button" class="button button--secondary button--sm" onclick="initWebcam()">Tìm webcam</button>
+                  <button type="button" id="btn-capture-photo" class="button button--secondary button--sm hidden" onclick="captureWebcamPhoto()">Chụp ảnh</button>
+                  <button type="button" class="button button--secondary button--sm" onclick="skipWebcamStep()">Bỏ qua bước này</button>
+                </div>
+              </div>
+
+              <div class="form-grid" style="grid-template-columns: 1fr;">
+                <div class="field-group">
+                  <label class="field-label" for="input-fullname">Họ tên thí sinh</label>
+                  <input id="input-fullname" class="input-control" type="text" value="Nguyễn Minh Anh" oninput="syncCandidateField()">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="input-email">Email</label>
+                  <input id="input-email" class="input-control" type="email" value="minhanh.vstep@example.com" oninput="syncCandidateField()">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="input-account">Tài khoản</label>
+                  <input id="input-account" class="input-control" type="text" value="VSTEP_TS_001" oninput="syncCandidateField()">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="input-examcode">Mã lượt thi</label>
+                  <input id="input-examcode" class="input-control" type="text" value="VS-2026-1219" oninput="syncCandidateField()">
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Step 2: Audio & Microphone Check -->
+          <section class="section-block">
+            <div class="step-heading">
+              <span class="step-badge">2</span>
+              <h2>Kiểm tra tai nghe &amp; Micro</h2>
+            </div>
+
+            <div class="field-group" style="margin-bottom: var(--space-md);">
+              <p style="margin: 0 0 var(--space-xs) 0;"><strong>Bước 1:</strong> Đeo tai nghe và nghe thử đoạn audio kiểm tra bên dưới.</p>
+              <div class="audio-bar">
+                <div class="audio-controls-row">
+                  <button type="button" id="btn-test-audio" class="button button--secondary button--sm" onclick="toggleTestAudio()">Nghe thử Audio</button>
+                  <span id="test-audio-time" class="tabular-readout">00:00 / 00:08</span>
+                  <input id="test-audio-progress" class="audio-progress" type="range" min="0" max="100" value="0" aria-label="Tiến độ âm thanh kiểm tra" oninput="scrubTestAudio(this.value)">
+                  <label class="field-hint" for="test-audio-speed">Tốc độ</label>
+                  <select id="test-audio-speed" class="select-control" style="width: auto; min-height: 36px; padding-top: 4px; padding-bottom: 4px;" onchange="changeTestAudioSpeed(this.value)">
+                    <option value="0.85">0.85x</option>
+                    <option value="1" selected>1x</option>
+                    <option value="1.25">1.25x</option>
+                  </select>
+                  <label class="field-hint" for="test-audio-vol">Âm lượng</label>
+                  <input id="test-audio-vol" type="range" min="0" max="100" value="75" style="width: 80px; accent-color: var(--primary);" oninput="changeTestAudioVolume(this.value)">
+                  <span id="test-audio-vol-label" class="tabular-readout">75</span>
+                </div>
+                <div id="test-audio-caption" class="field-hint">Nhấn "Nghe thử Audio" để phát âm thanh mẫu và kiểm tra tai nghe.</div>
+              </div>
+            </div>
+
+            <div class="field-group" style="margin-bottom: var(--space-md);">
+              <p style="margin: 0 0 var(--space-xs) 0;"><strong>Bước 2:</strong> Để mic sát miệng.</p>
+              <p style="margin: 0 0 var(--space-xs) 0;"><strong>Bước 3:</strong> Nhấp vào nút "Thu âm" để thu âm thử (5–10 giây), sau đó nhấn "Nghe lại".</p>
+              <div class="audio-bar">
+                <div class="audio-controls-row">
+                  <button type="button" id="btn-test-record" class="button button--secondary button--sm" onclick="toggleTestMicRecord()">Thu âm</button>
+                  <button type="button" id="btn-test-replay" class="button button--secondary button--sm" disabled onclick="replayTestMic()">Nghe lại</button>
+                  <span id="test-mic-status" class="field-hint">Sẵn sàng kiểm tra micro.</span>
+                </div>
+                <div class="mic-meter" aria-hidden="true">
+                  <div id="test-mic-meter-fill" class="mic-meter__fill"></div>
+                </div>
+              </div>
+              <p class="field-hint" style="margin: var(--space-xs) 0 0 0;"><strong>Bước 4:</strong> Nếu không nghe được giọng nói của mình, vui lòng thông báo với giám thị trông thi (hoặc dùng chế độ ghi chú dàn ý khi thi thử offline).</p>
+            </div>
+          </section>
+
+          <!-- Step 3: Exam Rules -->
+          <section class="section-block">
+            <div class="step-heading">
+              <span class="step-badge">3</span>
+              <h2>Các lưu ý quan trọng</h2>
+            </div>
+            <div class="inset">
+              <ul style="margin: 0; padding-left: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-xs);">
+                <li>Khi hết thời gian của từng kỹ năng, hệ thống sẽ <strong>tự động chuyển sang kỹ năng tiếp theo</strong>. Thí sinh không thể thao tác lại với kỹ năng đã làm trước đó.</li>
+                <li>Thí sinh phải click nút <strong>"LƯU BÀI"</strong> sau khi hoàn thành mỗi part để lưu kết quả vào bộ nhớ phiên thi.</li>
+                <li>Để chuyển part hay chuyển kỹ năng, thí sinh click vào nút <strong>"TIẾP TỤC"</strong> ở thanh thao tác cuối màn hình.</li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- Modular Exam Bank Editor (Expandable Inline) -->
+          <section id="module-manager-panel" class="section-block hidden">
+            <div class="step-heading">
+              <span class="step-badge">M</span>
+              <h2>Quản lý dữ liệu đề thi mô-đun (JSON)</h2>
+            </div>
+            <p class="field-hint" style="margin-top: 0;">Cấu trúc đề thi được tách thành mô-đun JSON chuẩn hóa (<span class="mono-code">meta, listening, reading, writing, speaking</span>). Bạn có thể tải bộ đề mẫu, chỉnh sửa hoặc nạp bộ đề VSTEP khác vào chạy ngay offline.</p>
+            <div class="button-row" style="margin-bottom: var(--space-sm);">
+              <button type="button" class="button button--secondary button--sm" onclick="downloadCurrentExamJson()">Tải bộ đề hiện tại (.json)</button>
+              <label class="button button--secondary button--sm" for="upload-exam-json" style="cursor: pointer;">Chọn file .json từ máy</label>
+              <input id="upload-exam-json" type="file" accept=".json,application/json" class="hidden" onchange="handleExamFileUpload(this)">
+              <button type="button" class="button button--secondary button--sm" onclick="restoreDefaultExamModule()">Khôi phục bộ đề mặc định</button>
+            </div>
+            <div class="field-group" style="margin-bottom: var(--space-sm);">
+              <label class="field-label" for="textarea-exam-json">Mã JSON bộ đề mô-đun</label>
+              <textarea id="textarea-exam-json" class="textarea-control mono-code" style="min-height: 180px;"></textarea>
+            </div>
+            <div id="module-manager-feedback" class="field-hint" style="margin-bottom: var(--space-sm);"></div>
+            <div class="button-row">
+              <button type="button" class="button button--secondary button--sm" onclick="applyCustomExamJson()">Áp dụng bộ đề JSON này</button>
+              <button type="button" class="button button--secondary button--sm" onclick="toggleModuleManager()">Đóng trình quản lý</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right 1/3 Column -->
+        <aside>
+          <div class="inset" style="margin-bottom: var(--space-lg);">
+            <h3 style="margin-bottom: var(--space-xs);">Cấu trúc bài thi VSTEP</h3>
+            <p class="field-hint" style="margin-top: 0;">Tổng thời gian: 179 phút (4 kỹ năng liên hoàn)</p>
+            <ul class="summary-list">
+              <li><strong>Listening</strong><span>3 parts · 47 phút</span></li>
+              <li><strong>Reading</strong><span>4 parts · 60 phút</span></li>
+              <li><strong>Writing</strong><span>2 parts · 60 phút</span></li>
+              <li><strong>Speaking</strong><span>3 parts · 12 phút</span></li>
+            </ul>
+          </div>
+
+          <div class="section-block">
+            <h3>Bộ đề đang nạp</h3>
+            <p id="active-module-title" style="font-weight: 700; margin: var(--space-xs) 0;">Đề thi thử VSTEP Chuẩn #01 (B1–C1)</p>
+            <p id="active-module-stats" class="field-hint" style="margin: 0 0 var(--space-sm) 0;">35 câu Listening · 40 câu Reading · 2 bài Writing · 3 phần Speaking</p>
+            <button type="button" class="button button--secondary button--sm" onclick="toggleModuleManager()">Thay thế / Nạp bộ đề mô-đun</button>
+          </div>
+
+          <div class="section-block">
+            <h3>Chế độ mô phỏng</h3>
+            <div class="options-list" style="margin-top: var(--space-xs);">
+              <label id="mode-card-official" class="option-label option-label--selected">
+                <input type="radio" name="exam-mode" value="official" checked onchange="setExamMode('official')">
+                <div>
+                  <strong>Thi chuẩn (Khóa kỹ năng)</strong>
+                  <div class="field-hint">Đếm ngược đúng 47/60/60/12 phút, khóa kỹ năng đã qua, ẩn transcript khi thi.</div>
+                </div>
+              </label>
+              <label id="mode-card-practice" class="option-label">
+                <input type="radio" name="exam-mode" value="practice" onchange="setExamMode('practice')">
+                <div>
+                  <strong>Ôn luyện linh hoạt</strong>
+                  <div class="field-hint">Cho phép chuyển nhanh kỹ năng, hiện transcript hỗ trợ nghe &amp; gợi ý dàn ý.</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div style="margin-top: var(--space-md);">
+            <button type="button" class="button" style="width: 100%; min-height: 52px; font-size: 1.0625rem;" onclick="startNewExam()">Nhận đề &amp; Bắt đầu thi</button>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- VIEW 2: ACTIVE EXAM WORKSPACE -->
+    <section id="view-exam" class="hidden" aria-live="polite">
+      <!-- Top Skill Stepper & Countdown Timer -->
+      <div class="exam-status-strip">
+        <div class="skill-stepper" id="skill-stepper">
+          <!-- Populated dynamically -->
+        </div>
+        <div id="timer-box" class="timer-box">
+          <div class="timer-box__label" id="timer-skill-label">Thời gian còn lại</div>
+          <div class="timer-box__value" id="exam-timer-display">47:00</div>
+          <div class="field-hint" id="timer-mode-hint">Tự động chuyển khi hết giờ</div>
+        </div>
+      </div>
+
+      <!-- Practice-only quick tools bar -->
+      <div id="practice-toolbar" class="inset hidden" style="margin-top: var(--space-md); padding: var(--space-sm) var(--space-md);">
+        <div class="button-row" style="justify-content: space-between;">
+          <span class="field-hint"><strong>Chế độ Ôn luyện:</strong> Bạn có thể chuyển nhanh sang kỹ năng khác hoặc kiểm tra transcript.</span>
+          <div class="button-row">
+            <button type="button" class="button button--secondary button--sm" onclick="debugFastForwardTimer()">Đặt đồng hồ còn 00:05</button>
+            <button type="button" class="button button--secondary button--sm" onclick="finishExamAndGrade()">Nộp toàn bộ bài &amp; Chấm điểm</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Part Nav & Question Palette -->
+      <div class="part-nav-bar" style="margin-top: var(--space-md);">
+        <div class="part-tabs" id="part-tabs"></div>
+        <div id="part-save-indicator" class="status-tag status-tag--neutral">Chưa lưu Part này</div>
+      </div>
+
+      <div id="question-palette-wrap" style="margin-top: var(--space-sm);">
+        <div class="q-palette" id="question-palette"></div>
+      </div>
+
+      <!-- Main Skill Content Area -->
+      <div id="skill-workspace" style="margin-top: var(--space-md);"></div>
+
+      <!-- Inline Confirmation Banner (replaces confirm()/alert()) -->
+      <div id="exam-confirm-banner" class="inline-confirm-box hidden">
+        <div>
+          <strong id="confirm-banner-title">Xác nhận chuyển kỹ năng</strong>
+          <div id="confirm-banner-desc" class="field-hint">Sau khi chuyển sang kỹ năng tiếp theo, bạn không thể quay lại thao tác trên kỹ năng hiện tại.</div>
+        </div>
+        <div class="button-row">
+          <button type="button" class="button button--secondary button--sm" onclick="cancelSkillTransition()">Ở lại kiểm tra</button>
+          <button type="button" class="button button--sm" onclick="confirmSkillTransition()">Xác nhận chuyển ngay</button>
+        </div>
+      </div>
+
+      <!-- Bottom Action Bar -->
+      <div class="exam-action-bar" style="margin-top: var(--space-lg);">
+        <div id="exam-action-feedback" class="field-hint">Hãy nhấn "LƯU BÀI" sau khi hoàn thành mỗi Part.</div>
+        <div class="button-row">
+          <button type="button" class="button button--secondary" onclick="saveCurrentPart()">LƯU BÀI</button>
+          <button type="button" class="button" id="btn-continue-exam" onclick="continueToNextPartOrSkill()">TIẾP TỤC</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: RESULTS & AUTO-GRADING -->
+    <section id="view-results" class="hidden">
+      <div class="step-heading">
+        <span class="step-badge">KQ</span>
+        <h2>Kết quả bài thi VSTEP &amp; Chấm điểm tự động</h2>
+      </div>
+
+      <div id="overall-result-callout" class="inset" style="margin-bottom: var(--space-lg);">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-md); align-items: center;">
+          <div>
+            <div class="kpi-panel__label">Đánh giá tổng hợp 4 kỹ năng (Thang 10 VSTEP)</div>
+            <div id="result-overall-score" style="font-size: var(--display-size); font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums;">0.0 / 10</div>
+            <div id="result-cefr-rank" style="font-weight: 700; margin-top: var(--space-xs);">Bậc năng lực: Đang tính...</div>
+          </div>
+          <div class="button-row">
+            <button type="button" class="button button--secondary" onclick="exportExamReport()">Tải phiếu điểm &amp; bài làm (.txt)</button>
+            <button type="button" class="button" onclick="armRestartFromResults(this)">Thi lại từ đầu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Skill KPI Cards -->
+      <div class="kpi-grid" id="results-kpi-grid" style="margin-bottom: var(--space-xl);"></div>
+
+      <!-- Writing & Speaking Self-Assessment Rubric -->
+      <section class="section-block">
+        <h3>Chấm điểm tự đánh giá Writing &amp; Speaking theo tiêu chí VSTEP</h3>
+        <p class="field-hint" style="margin-top: 0;">Hệ thống chấm tự động chính xác 75 câu trắc nghiệm Listening &amp; Reading. Với kỹ năng tự luận Writing &amp; Speaking, bạn đối chiếu bài làm bên dưới với dàn ý mẫu và nhập điểm tự đánh giá (0–10) để hệ thống quy đổi điểm tổng hợp.</p>
+
+        <div class="reading-split" style="margin-top: var(--space-md);">
+          <div class="inset">
+            <h4 style="margin: 0 0 var(--space-sm) 0;">Bài viết Writing của bạn</h4>
+            <div id="results-writing-review"></div>
+            <div class="form-grid" style="margin-top: var(--space-md);">
+              <div class="field-group">
+                <label class="field-label" for="score-writing-t1">Điểm Task 1 (1/3 trọng số)</label>
+                <input id="score-writing-t1" class="input-control" type="number" min="0" max="10" step="0.5" value="0" oninput="updateSubjectiveScores()">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="score-writing-t2">Điểm Task 2 (2/3 trọng số)</label>
+                <input id="score-writing-t2" class="input-control" type="number" min="0" max="10" step="0.5" value="0" oninput="updateSubjectiveScores()">
+              </div>
+            </div>
+          </div>
+
+          <div class="inset">
+            <h4 style="margin: 0 0 var(--space-sm) 0;">Ghi chú &amp; Tiến độ Speaking của bạn</h4>
+            <div id="results-speaking-review"></div>
+            <div class="form-grid" style="margin-top: var(--space-md);">
+              <div class="field-group">
+                <label class="field-label" for="score-speaking-overall">Điểm Speaking tự đánh giá (0–10)</label>
+                <input id="score-speaking-overall" class="input-control" type="number" min="0" max="10" step="0.5" value="0" oninput="updateSubjectiveScores()">
+              </div>
+              <div class="field-group">
+                <span class="field-label">Ngưỡng quy đổi VSTEP</span>
+                <span class="field-hint">4.0–5.5: B1 · 6.0–8.0: B2 · 8.5–10: C1</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Detailed MCQ Review -->
+      <section class="section-block">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-md);">
+          <h3 style="margin: 0;">Chi tiết đáp án &amp; Giải thích trắc nghiệm (75 câu)</h3>
+          <div class="button-row" id="review-filter-buttons">
+            <button type="button" class="button button--secondary button--sm" onclick="setReviewFilter('all')">Tất cả (75)</button>
+            <button type="button" class="button button--secondary button--sm" onclick="setReviewFilter('wrong')">Chỉ câu sai / bỏ trống</button>
+            <button type="button" class="button button--secondary button--sm" onclick="setReviewFilter('listening')">Listening (35)</button>
+            <button type="button" class="button button--secondary button--sm" onclick="setReviewFilter('reading')">Reading (40)</button>
+          </div>
+        </div>
+
+        <div id="results-mcq-table-wrap"></div>
+      </section>
+    </section>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* =========================================================================
+       MODULAR EXAM DATASET (Dễ dàng thay thế bộ đề khác qua cấu trúc chuẩn)
+       ========================================================================= */
+    const DEFAULT_EXAM_MODULE = {
+      schemaVersion: `1.0`,
+      meta: {
+        id: `VSTEP_FULL_01`,
+        title: `Đề thi thử VSTEP Chuẩn #01 (B1–C1)`,
+        description: `Bộ đề đầy đủ 4 kỹ năng: 35 câu Listening, 40 câu Reading, 2 bài Writing, 3 phần Speaking.`
+      },
+      durations: {
+        listening: 47 * 60,
+        reading: 60 * 60,
+        writing: 60 * 60,
+        speaking: 12 * 60
+      },
+      listening: [
+        {
+          part: 1,
+          title: `Part 1 — Short Announcements & Conversations (Questions 1–8)`,
+          instructions: `You will hear eight short announcements or instructions. For each question, choose the best answer A, B, C, or D.`,
+          tracks: [
+            {
+              id: `L_P1_T1`,
+              title: `Recording 1 (Question 1)`,
+              durationLabel: `0:25`,
+              script: `Attention passengers on Flight VN214 to Da Nang. Due to heavy rain at Da Nang Airport, boarding will now begin at Gate 12 instead of Gate 7, and departure is delayed by thirty minutes until 3:45 PM. Please remain in the main departure lounge.`,
+              questions: [
+                {
+                  id: `L1`,
+                  stem: `1. Where should passengers for Flight VN214 go to board the plane?`,
+                  options: [`Gate 7`, `Gate 12`, `Gate 14`, `Gate 20`],
+                  answer: 1,
+                  explain: `Thông báo nêu rõ việc lên máy bay chuyển sang cổng 12 thay vì cổng 7 ("boarding will now begin at Gate 12 instead of Gate 7").`
+                }
+              ]
+            },
+            {
+              id: `L_P1_T2`,
+              title: `Recording 2 (Question 2)`,
+              durationLabel: `0:25`,
+              script: `Hello, this is Green Valley Dental Clinic calling to remind Ms. Lan of her check-up tomorrow at 9:30 AM. Please arrive ten minutes early to fill out a quick health form. If you need to reschedule, call us before 5 PM today.`,
+              questions: [
+                {
+                  id: `L2`,
+                  stem: `2. Why is Ms. Lan asked to arrive at 9:20 AM?`,
+                  options: [`To meet a new dentist`, `To pay her bill in advance`, `To complete a short health form`, `To take an X-ray scan`],
+                  answer: 2,
+                  explain: `Phòng khám yêu cầu đến sớm 10 phút (9:20) để điền mẫu thông tin sức khỏe ngắn ("fill out a quick health form").`
+                }
+              ]
+            },
+            {
+              id: `L_P1_T3`,
+              title: `Recording 3 (Question 3)`,
+              durationLabel: `0:28`,
+              script: `Welcome to the Central Science Museum. Today, the Dinosaur Exhibition on the second floor is closed for maintenance. However, visitors can enjoy the newly opened Space Exploration Gallery on the third floor at no extra cost.`,
+              questions: [
+                {
+                  id: `L3`,
+                  stem: `3. Which exhibition is unavailable to visitors today?`,
+                  options: [`Space Exploration Gallery`, `Dinosaur Exhibition`, `Marine Life Hall`, `Modern Robotics Room`],
+                  answer: 1,
+                  explain: `Triển lãm Khủng long ở tầng 2 đang đóng cửa để bảo trì ("Dinosaur Exhibition on the second floor is closed for maintenance").`
+                }
+              ]
+            },
+            {
+              id: `L_P1_T4`,
+              title: `Recording 4 (Question 4)`,
+              durationLabel: `0:25`,
+              script: `Man: Excuse me, does this bus go to the National Library? Woman: Not directly. You need to get off at City Hall, cross the street, and take Bus 18 for two stops.`,
+              questions: [
+                {
+                  id: `L4`,
+                  stem: `4. How can the man reach the National Library?`,
+                  options: [`Stay on this bus until the final stop`, `Walk straight from City Hall`, `Transfer to Bus 18 at City Hall`, `Take a taxi across the bridge`],
+                  answer: 2,
+                  explain: `Người phụ nữ hướng dẫn xuống ở City Hall, sang đường và bắt xe buýt số 18 thêm 2 trạm.`
+                }
+              ]
+            },
+            {
+              id: `L_P1_T5`,
+              title: `Recording 5 (Question 5)`,
+              durationLabel: `0:26`,
+              script: `Dear students, the deadline for submitting your group research proposals has been moved from Friday to next Monday at noon. Remember to include every team member's student ID on the cover page.`,
+              questions: [
+                {
+                  id: `L5`,
+                  stem: `5. When must students hand in their group research proposals?`,
+                  options: [`This Friday afternoon`, `This Saturday morning`, `Next Monday at 12:00 PM`, `Next Wednesday evening`],
+                  answer: 2,
+                  explain: `Hạn nộp đề cương được dời sang 12 giờ trưa thứ Hai tuần sau ("next Monday at noon").`
+                }
+              ]
+            },
+            {
+              id: `L_P1_T6`,
+              title: `Recording 6 (Question 6)`,
+              durationLabel: `0:27`,
+              script: `Woman: Did you buy the blue jacket we saw yesterday? Man: I went back to the store, but my size was sold out. I ended up choosing a dark grey coat that was twenty percent off.`,
+              questions: [
+                {
+                  id: `L6`,
+                  stem: `6. What did the man finally purchase?`,
+                  options: [`A blue jacket`, `A dark grey coat`, `A white shirt`, `A leather bag`],
+                  answer: 1,
+                  explain: `Áo khoác xanh hết cỡ nên anh ấy đã chọn mua chiếc áo choàng màu xám đậm được giảm giá 20%.`
+                }
+              ]
+            },
+            {
+              id: `L_P1_T7`,
+              title: `Recording 7 (Question 7)`,
+              durationLabel: `0:26`,
+              script: `Attention library users. The building will close at 6 PM today instead of the usual 9 PM due to scheduled electrical upgrades. Please return any borrowed laptops to the front desk before 5:45 PM.`,
+              questions: [
+                {
+                  id: `L7`,
+                  stem: `7. Why is the library closing early today?`,
+                  options: [`It is a national holiday`, `Staff are attending a seminar`, `Electrical systems are being upgraded`, `Air conditioning is broken`],
+                  answer: 2,
+                  explain: `Thư viện đóng cửa lúc 6 giờ chiều vì lịch nâng cấp hệ thống điện ("scheduled electrical upgrades").`
+                }
+              ]
+            },
+            {
+              id: `L_P1_T8`,
+              title: `Recording 8 (Question 8)`,
+              durationLabel: `0:25`,
+              script: `Weather forecast for the weekend: Saturday morning will start cloudy with light coastal breezes, turning sunny by afternoon at 26 degrees. Expect scattered showers on Sunday evening.`,
+              questions: [
+                {
+                  id: `L8`,
+                  stem: `8. What is the weather expected to be like on Saturday afternoon?`,
+                  options: [`Heavy rain`, `Sunny and mild`, `Thunderstorms`, `Dense fog`],
+                  answer: 1,
+                  explain: `Chiều thứ Bảy trời chuyển nắng với nhiệt độ 26 độ ("turning sunny by afternoon at 26 degrees").`
+                }
+              ]
+            }
+          ]
+        },
+        {
+          part: 2,
+          title: `Part 2 — Longer Conversations (Questions 9–20)`,
+          instructions: `You will hear three conversations. For each conversation, answer four questions by choosing A, B, C, or D.`,
+          tracks: [
+            {
+              id: `L_P2_T1`,
+              title: `Conversation 1: University Workshop Planning (Questions 9–12)`,
+              durationLabel: `1:20`,
+              script: `Liam: Hi Sarah, have you finalized the venue for next week's career skills workshop?
+Sarah: Almost. Hall A was already booked by the Engineering Faculty, so I reserved Seminar Room 302. It holds up to sixty students.
+Liam: Sixty should be enough, though forty-eight students have registered online so far. What about our guest speaker from the tech firm?
+Sarah: Mr. David Tran confirmed he will join us at 2 PM sharp. He asked for a projector and two wireless microphones for the Q&A session.
+Liam: Got it. I'll test the projector with the IT team tomorrow morning. Should we print paper handouts?
+Sarah: Let's save paper and send a QR code link to the digital slides instead. Oh, and let's order tea and fruit boxes for the break at 3:15.`,
+              questions: [
+                {
+                  id: `L9`,
+                  stem: `9. Why won't the workshop be held in Hall A?`,
+                  options: [`It is too small for the attendees`, `Its projector is under repair`, `Another faculty already booked it`, `The rent is too expensive`],
+                  answer: 2,
+                  explain: `Khoa Kỹ thuật đã đặt trước Hội trường A ("Hall A was already booked by the Engineering Faculty").`
+                },
+                {
+                  id: `L10`,
+                  stem: `10. How many students have signed up online so far?`,
+                  options: [`30`, `48`, `60`, `75`],
+                  answer: 1,
+                  explain: `Liam nói hiện có 48 sinh viên đăng ký trực tuyến ("forty-eight students have registered online so far").`
+                },
+                {
+                  id: `L11`,
+                  stem: `11. What equipment did Mr. David Tran request?`,
+                  options: [`A whiteboard and markers`, `A desktop computer`, `A projector and two wireless mics`, `A video camera`],
+                  answer: 2,
+                  explain: `Diễn giả yêu cầu máy chiếu và hai micro không dây cho phần hỏi đáp.`
+                },
+                {
+                  id: `L12`,
+                  stem: `12. How will the organizers share the presentation slides?`,
+                  options: [`By printing paper booklets`, `Through a QR code link`, `By posting on the noticeboard`, `Via USB drives`],
+                  answer: 1,
+                  explain: `Sarah đề xuất tiết kiệm giấy bằng cách gửi mã QR dẫn tới slide bản mềm.`
+                }
+              ]
+            },
+            {
+              id: `L_P2_T2`,
+              title: `Conversation 2: Returning a Laptop & Tech Support (Questions 13–16)`,
+              durationLabel: `1:25`,
+              script: `Agent: Good afternoon, BrightTech Customer Service. How can I help you?
+Customer: Hi, I bought an Ultrabook here ten days ago, and the battery drains in under two hours even when I'm only writing documents.
+Agent: I'm sorry to hear that. Have you installed the latest system update or checked the screen brightness?
+Customer: Yes, I keep brightness at fifty percent and updated the OS yesterday, but the issue persists. Also, the cooling fan makes a loud buzzing noise.
+Agent: That sounds like a hardware defect rather than a software setting. Since your purchase is within our fourteen-day replacement policy, we can swap it for a brand-new unit today, or issue a full refund.
+Customer: I really like the keyboard and weight, so I'd prefer a replacement if you have the silver model in stock.
+Agent: Let me check... Yes, we have two silver units left. Give me five minutes to transfer your receipt and warranty.`,
+              questions: [
+                {
+                  id: `L13`,
+                  stem: `13. When did the customer buy the laptop?`,
+                  options: [`Two days ago`, `Ten days ago`, `Fourteen days ago`, `One month ago`],
+                  answer: 1,
+                  explain: `Khách hàng nói đã mua chiếc Ultrabook cách đây 10 ngày ("ten days ago").`
+                },
+                {
+                  id: `L14`,
+                  stem: `14. Besides rapid battery drain, what other problem does the laptop have?`,
+                  options: [`The screen flickers`, `The keyboard keys stick`, `The cooling fan buzzes loudly`, `The Wi-Fi disconnects`],
+                  answer: 2,
+                  explain: `Ngoài sụt pin nhanh, quạt tản nhiệt phát ra tiếng rè lớn ("cooling fan makes a loud buzzing noise").`
+                },
+                {
+                  id: `L15`,
+                  stem: `15. What does the agent conclude is the cause of the problem?`,
+                  options: [`Too many open apps`, `A hardware defect`, `An outdated operating system`, `High screen brightness`],
+                  answer: 1,
+                  explain: `Nhân viên xác nhận đây là lỗi phần cứng chứ không phải phần mềm.`
+                },
+                {
+                  id: `L16`,
+                  stem: `16. What does the customer decide to do?`,
+                  options: [`Get a full cash refund`, `Wait for a repair next week`, `Exchange it for a new silver unit`, `Upgrade to a larger model`],
+                  answer: 2,
+                  explain: `Khách hàng thích bàn phím và trọng lượng máy nên chọn đổi sang một máy mới màu bạc.`
+                }
+              ]
+            },
+            {
+              id: `L_P2_T3`,
+              title: `Conversation 3: Planning an Eco-Tourism Trip (Questions 17–20)`,
+              durationLabel: `1:25`,
+              script: `Minh: Anna, our hiking club is voting on the October trip. Are you leaning toward Cuc Phuong National Park or Ba Be Lake?
+Anna: I visited Cuc Phuong in spring, so I'd love to see Ba Be Lake this time. Plus, the weather in October is cool and dry, which is ideal for kayaking on the lake.
+Minh: Good point. How long would the trip take?
+Anna: Leave Hanoi early Saturday morning by sleeper bus—about five hours—stay at a local Tay homestay overnight, then hike through the limestone trails on Sunday morning before heading back.
+Minh: How much is the estimated cost per person?
+Anna: Around 1.4 million VND, covering transport, homestay, three local meals, and boat rental. Everyone just needs sturdy walking shoes and a reusable water bottle.
+Minh: Sounds very reasonable! Let's put the itinerary in the club chat tonight.`,
+              questions: [
+                {
+                  id: `L17`,
+                  stem: `17. Why does Anna prefer Ba Be Lake for the October trip?`,
+                  options: [`It is closer to Hanoi`, `She already visited Cuc Phuong earlier`, `It is cheaper than other parks`, `Her family lives nearby`],
+                  answer: 1,
+                  explain: `Anna đã đi Cúc Phương vào mùa xuân nên lần này muốn đến Hồ Ba Bể.`
+                },
+                {
+                  id: `L18`,
+                  stem: `18. What outdoor activity does Anna mention for the lake?`,
+                  options: [`Fishing`, `Swimming`, `Kayaking`, `Cycling`],
+                  answer: 2,
+                  explain: `Thời tiết tháng 10 mát mẻ khô ráo rất lý tưởng để chèo thuyền kayak ("ideal for kayaking").`
+                },
+                {
+                  id: `L19`,
+                  stem: `19. Where will the group stay on Saturday night?`,
+                  options: [`In camping tents`, `At a lakeside hotel`, `At a local Tay homestay`, `On the sleeper bus`],
+                  answer: 2,
+                  explain: `Nhóm sẽ nghỉ qua đêm tại nhà dân địa phương người Tày ("local Tay homestay").`
+                },
+                {
+                  id: `L20`,
+                  stem: `20. What item are participants NOT required to have included in the fee?`,
+                  options: [`Bus transport`, `Boat rental`, `Three local meals`, `Sturdy walking shoes`],
+                  answer: 3,
+                  explain: `Chi phí 1,4 triệu đã bao gồm xe, homestay, 3 bữa ăn và thuê thuyền; thành viên cần tự chuẩn bị giày đi bộ chắc chắn và bình nước.`
+                }
+              ]
+            }
+          ]
+        },
+        {
+          part: 3,
+          title: `Part 3 — Talks & Academic Lectures (Questions 21–35)`,
+          instructions: `You will hear three talks or lectures. For each talk, answer five questions by choosing A, B, C, or D.`,
+          tracks: [
+            {
+              id: `L_P3_T1`,
+              title: `Talk 1: The Rise of Micro-Libraries in Cities (Questions 21–25)`,
+              durationLabel: `1:55`,
+              script: `Good morning everyone. Today I want to discuss an urban trend that has quietly transformed neighborhood reading habits: micro-libraries. Unlike traditional municipal libraries that require large buildings and full-time staff, micro-libraries are compact wooden cabinets or renovated phone booths placed in parks, subway stations, and apartment courtyards. The concept relies on a simple trust-based rule: "Take a book, leave a book." First popularized in the United States in 2009, the movement now includes over 150,000 registered boxes worldwide. In Southeast Asian cities, community volunteers have adapted the idea to tropical climates by using waterproof metal frames and adding bilingual children's books. Research from urban sociologists indicates two surprising benefits. First, micro-libraries increase spontaneous conversations among neighbors who rarely interact. Second, they encourage screen-free reading breaks during daily commutes. Of course, challenges remain—most notably uneven book quality and occasional weather damage—which local youth groups often solve through monthly maintenance checks.`,
+              questions: [
+                {
+                  id: `L21`,
+                  stem: `21. What is the main difference between micro-libraries and traditional libraries?`,
+                  options: [`Micro-libraries only lend digital books`, `Micro-libraries do not need large buildings or full-time staff`, `Micro-libraries charge an annual membership fee`, `Micro-libraries are open only on weekends`],
+                  answer: 1,
+                  explain: `Khác với thư viện truyền thống cần tòa nhà lớn và nhân viên toàn thời gian, thư viện mini chỉ là tủ gỗ nhỏ hoặc buồng điện thoại cải tạo.`
+                },
+                {
+                  id: `L22`,
+                  stem: `22. When did the micro-library movement first become popular in the US?`,
+                  options: [`1999`, `2005`, `2009`, `2019`],
+                  answer: 2,
+                  explain: `Phong trào bắt đầu phổ biến tại Mỹ vào năm 2009 ("First popularized in the United States in 2009").`
+                },
+                {
+                  id: `L23`,
+                  stem: `23. How have Southeast Asian communities adapted micro-libraries?`,
+                  options: [`By installing solar-powered tablets`, `By using waterproof metal frames and bilingual kids' books`, `By placing them strictly inside shopping malls`, `By hiring paid security guards`],
+                  answer: 1,
+                  explain: `Tại Đông Nam Á, tình nguyện viên dùng khung kim loại chống thấm nước và bổ sung sách thiếu nhi song ngữ.`
+                },
+                {
+                  id: `L24`,
+                  stem: `24. According to sociologists, what social benefit do micro-libraries bring?`,
+                  options: [`They lower housing prices`, `They reduce traffic congestion`, `They spark casual conversations among neighbors`, `They replace school textbooks`],
+                  answer: 2,
+                  explain: `Các nhà xã hội học chỉ ra thư viện mini làm tăng sự trò chuyện tự nhiên giữa những người hàng xóm.`
+                },
+                {
+                  id: `L25`,
+                  stem: `25. How are weather damage and book quality issues usually handled?`,
+                  options: [`City governments replace the boxes yearly`, `Local youth groups run monthly check-ups`, `Users pay a deposit per book`, `Bookstores donate unsold magazines daily`],
+                  answer: 1,
+                  explain: `Các nhóm thanh niên địa phương kiểm tra bảo trì hàng tháng để xử lý vấn đề chất lượng sách và hư hỏng thời tiết.`
+                }
+              ]
+            },
+            {
+              id: `L_P3_T2`,
+              title: `Talk 2: Why Boredom Fuels Creativity (Questions 26–30)`,
+              durationLabel: `1:55`,
+              script: `Welcome to today's psychology lecture. Have you noticed how rarely we allow ourselves to feel bored anymore? Whenever we wait for a bus or stand in a coffee line, we immediately pull out our smartphones. Yet neuroscientists argue that mild boredom plays a crucial role in human creativity. When our brain is not absorbed by external notifications, it switches into what researchers call the "default mode network." In this state, the mind wanders freely, connecting distant memories and unresolved problems in unexpected ways. In a well-known 2014 experiment, participants were first given a dull task—copying phone numbers from a directory—before being asked to invent alternative uses for plastic cups. Those who endured the boring copying task generated far more original ideas than a control group that jumped straight into brainstorming. However, psychologists distinguish between productive boredom, which prompts curiosity and reflection, and chronic boredom, which can lead to frustration if people lack meaningful goals. So the next time you are waiting in line, try leaving your phone in your pocket for five minutes.`,
+              questions: [
+                {
+                  id: `L26`,
+                  stem: `26. What habit do most people have when waiting in line today?`,
+                  options: [`Talking to strangers`, `Checking their smartphones`, `Reading paper newspapers`, `Taking deep breaths`],
+                  answer: 1,
+                  explain: `Diễn giả nêu thực tế rằng mỗi khi đợi xe buýt hay xếp hàng, chúng ta lập tức rút điện thoại ra.`
+                },
+                {
+                  id: `L27`,
+                  stem: `27. What happens in the brain's "default mode network"?`,
+                  options: [`The brain shuts down completely to rest`, `The mind wanders and links distant memories and ideas`, `Visual attention narrows to text messages`, `Memory recall becomes slower`],
+                  answer: 1,
+                  explain: `Ở trạng thái mạng lưới mặc định, tâm trí lang thang tự do và kết nối các ký ức, vấn đề tưởng chừng rời rạc.`
+                },
+                {
+                  id: `L28`,
+                  stem: `28. In the 2014 experiment, what dull task did the test group perform?`,
+                  options: [`Sorting colored beads`, `Copying phone numbers from a directory`, `Watching a blank wall`, `Counting backward from one thousand`],
+                  answer: 1,
+                  explain: `Nhóm thí nghiệm được giao chép các số điện thoại từ danh bạ trước khi nghĩ công dụng sáng tạo cho cốc nhựa.`
+                },
+                {
+                  id: `L29`,
+                  stem: `29. What was the result of the 2014 experiment?`,
+                  options: [`Bored participants quit early`, `Both groups had identical scores`, `The bored group produced more original ideas`, `Plastic cups were rated unusable`],
+                  answer: 2,
+                  explain: `Nhóm trải qua nhiệm vụ nhàm chán đã tạo ra nhiều ý tưởng độc đáo hơn hẳn nhóm đối chứng.`
+                },
+                {
+                  id: `L30`,
+                  stem: `30. What advice does the speaker give at the end?`,
+                  options: [`Delete all social media apps`, `Work longer hours without breaks`, `Keep your phone in your pocket for a few minutes while waiting`, `Write down dreams every morning`],
+                  answer: 2,
+                  explain: `Lời khuyên cuối bài là hãy thử cất điện thoại trong túi khoảng 5 phút khi chờ đợi.`
+                }
+              ]
+            },
+            {
+              id: `L_P3_T3`,
+              title: `Talk 3: Biomimicry in Modern Engineering (Questions 31–35)`,
+              durationLabel: `2:00`,
+              script: `In our engineering seminar today, let's explore biomimicry—the practice of designing technology by imitating strategies perfected by nature over millions of years. A classic example comes from Japan's Shinkansen bullet train. In the 1990s, engineers faced a noisy problem: whenever the high-speed train exited a tunnel, compressed air produced a loud sonic boom that disturbed nearby residents. The lead engineer, an avid birdwatcher, noticed how the kingfisher dives from air into water with almost zero splash thanks to its long, wedge-shaped beak. By reshaping the train's nose to mirror the kingfisher's beak, the team eliminated the sonic boom, reduced electricity use by fifteen percent, and increased top speed by ten percent. Another remarkable case is the Eastgate Centre in Zimbabwe. Inspired by termite mounds—which maintain a steady interior temperature despite scorching desert days and chilly nights—architects built passive ventilation chimneys that cut the building's air-conditioning energy demand by ninety percent compared to conventional glass towers. As climate pressures grow, biomimicry offers engineers a sustainable blueprint hidden in plain sight.`,
+              questions: [
+                {
+                  id: `L31`,
+                  stem: `31. What is biomimicry?`,
+                  options: [`Studying extinct animals in museums`, `Creating technology by copying designs from nature`, `Replacing steel with organic plant fibers`, `Using robots to monitor wildlife habitats`],
+                  answer: 1,
+                  explain: `Biomimicry là phương pháp thiết kế công nghệ bằng cách mô phỏng các cơ chế tự nhiên.`
+                },
+                {
+                  id: `L32`,
+                  stem: `32. What problem did the Shinkansen bullet train originally cause?`,
+                  options: [`Excessive track vibration on bridges`, `Overheating engines in summer`, `A loud sonic boom when exiting tunnels`, `Slow braking in rainy weather`],
+                  answer: 2,
+                  explain: `Khi tàu cao tốc ra khỏi hầm, không khí bị nén tạo ra tiếng nổ siêu thanh lớn làm phiền cư dân.`
+                },
+                {
+                  id: `L33`,
+                  stem: `33. Which animal inspired the new nose shape of the Shinkansen train?`,
+                  options: [`An eagle`, `A dolphin`, `A kingfisher`, `A dragonfly`],
+                  answer: 2,
+                  explain: `Kỹ sư trưởng đã lấy cảm hứng từ chiếc mỏ thon dài của chim bói cá (kingfisher) khi lao xuống nước không bắn tung tóe.`
+                },
+                {
+                  id: `L34`,
+                  stem: `34. Besides eliminating noise, what else did the redesigned train nose achieve?`,
+                  options: [`Doubled passenger capacity`, `Cut electricity consumption by 15% and boosted speed by 10%`, `Removed the need for tunnels`, `Halved manufacturing costs`],
+                  answer: 1,
+                  explain: `Thiết kế mới giúp giảm 15% điện năng tiêu thụ và tăng 10% tốc độ tối đa.`
+                },
+                {
+                  id: `L35`,
+                  stem: `35. How does the Eastgate Centre in Zimbabwe stay cool?`,
+                  options: [`Using underground ice storage`, `Via passive ventilation modeled after termite mounds`, `With thick reflective glass walls`, `By pumping river water onto the roof`],
+                  answer: 1,
+                  explain: `Tòa nhà sử dụng hệ thống ống thông gió thụ động mô phỏng tổ mối, giảm tới 90% năng lượng điều hòa.`
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      reading: [
+        {
+          part: 1,
+          title: `Part 1 — Urban Vertical Farming (Questions 1–10)`,
+          passageTitle: `Growing Upward: The Promise and Limits of Urban Vertical Farming`,
+          passageParagraphs: [
+            `[A] As global cities expand and arable farmland shrinks due to soil erosion and erratic weather, agricultural scientists are looking upward rather than outward. Vertical farming—the practice of cultivating crops in stacked indoor layers under controlled light, humidity, and temperature—has evolved from an experimental concept into a commercial reality in cities from Singapore to Rotterdam.`,
+            `[B] Unlike conventional open-field farming, most vertical farms rely on hydroponics or aeroponics. In hydroponic systems, plant roots sit in mineral-rich water, eliminating the need for soil altogether. Aeroponics goes a step further by misting suspended roots with nutrient droplets. Because water is continuously captured and recirculated inside sealed rooms, vertical farms typically use up to 95 percent less water than traditional irrigation, while chemical pesticides become practically unnecessary.`,
+            `[C] Proximity to consumers offers another compelling advantage. Fresh leafy greens harvested on a city rooftop or inside a converted warehouse can reach supermarket shelves within hours rather than traveling thousands of kilometers in refrigerated trucks. This shorter supply chain slashes transport emissions and dramatically reduces spoilage, since fragile produce like lettuce and basil often loses nutritional value during long-distance transit.`,
+            `[D] Despite these environmental gains, critics warn that vertical farming is no silver bullet for global hunger. Maintaining artificial LED sunlight, climate control, and air circulation around the clock demands substantial electricity. If that power comes from fossil fuels, a vertical farm's carbon footprint can actually exceed that of seasonal field agriculture. Consequently, many operators struggle to turn a profit unless they pair their facilities with cheap renewable energy.`,
+            `[E] Crop variety also remains a major bottleneck. Fast-growing, compact plants such as spinach, herbs, and strawberries thrive indoors, but calorie-dense staples like wheat, rice, and corn require far more light and space than indoor racks can economically provide. Rather than replacing rural farms entirely, urban vertical agriculture works best as a resilient complement—supplying cities with fresh greens year-round while leaving grain production to sunlit fields.`
+          ],
+          questions: [
+            { id: `R1`, stem: `1. What is the main purpose of the passage?`, options: [`To argue that rural farming should be abandoned`, `To examine the benefits and challenges of vertical farming`, `To explain how to build a home hydroponic kit`, `To compare agriculture in Singapore and Rotterdam`], answer: 1, explain: `Bài đọc trình bày cả ưu điểm (tiết kiệm nước, gần người tiêu dùng) lẫn hạn chế (tốn điện, ít loại cây) của nông trại thẳng đứng.` },
+            { id: `R2`, stem: `2. How does aeroponics deliver nutrients to plants?`, options: [`Through rich organic compost`, `By submerging roots in flowing river water`, `By spraying mist onto suspended roots`, `Through slow-release soil capsules`], answer: 2, explain: `Đoạn [B]: "Aeroponics goes a step further by misting suspended roots with nutrient droplets."` },
+            { id: `R3`, stem: `3. Why do vertical farms use 95% less water than open fields?`, options: [`They grow desert plants exclusively`, `Water is recycled continuously in enclosed rooms`, `Rainwater is stored on glass roofs`, `Plants absorb moisture only from LED lamps`], answer: 1, explain: `Đoạn [B]: Nước được thu hồi và tuần hoàn liên tục trong phòng kín.` },
+            { id: `R4`, stem: `4. The word "slashes" in paragraph [C] is closest in meaning to:`, options: [`Measures carefully`, `Sharply reduces`, `Delays temporarily`, `Doubles rapidly`], answer: 1, explain: `"slashes transport emissions" có nghĩa là cắt giảm mạnh lượng khí thải vận chuyển.` },
+            { id: `R5`, stem: `5. What happens to fragile crops like lettuce during long-distance transport?`, options: [`They grow larger in refrigerated trucks`, `They often lose nutrients and spoil`, `They require extra chemical pesticides`, `They become cheaper to pack`], answer: 1, explain: `Đoạn [C] nêu rõ rau dễ hỏng như xà lách thường mất giá trị dinh dưỡng khi vận chuyển đường dài.` },
+            { id: `R6`, stem: `6. According to paragraph [D], what is the biggest operating cost and carbon risk?`, options: [`Renting rooftop space`, `Purchasing plant seeds`, `Continuous electricity for LEDs and climate control`, `Paying truck drivers`], answer: 2, explain: `Duy trì đèn LED và kiểm soát khí hậu 24/7 tiêu tốn rất nhiều điện năng.` },
+            { id: `R7`, stem: `7. The phrase "no silver bullet" in paragraph [D] suggests that vertical farming:`, options: [`Is too dangerous for city workers`, `Cannot solve every food-supply problem by itself`, `Is illegal in several countries`, `Produces tasteless vegetables`], answer: 1, explain: `"no silver bullet" là thành ngữ chỉ không phải giải pháp vạn năng cho nạn đói toàn cầu.` },
+            { id: `R8`, stem: `8. Why are wheat and rice rarely grown in vertical farms?`, options: [`They cannot absorb hydroponic water`, `Consumers prefer buying them frozen`, `They demand too much light and space to be profitable indoors`, `They attract indoor insects`], answer: 2, explain: `Đoạn [E]: Cây lương thực giàu calo như lúa mì, gạo, ngô cần quá nhiều ánh sáng và không gian để trồng hiệu quả trong nhà.` },
+            { id: `R9`, stem: `9. What does the word "their" in paragraph [D] ("pair their facilities") refer to?`, options: [`Critics`, `Fossil fuels`, `Many operators`, `Seasonal fields`], answer: 2, explain: `Đại từ "their" quy chiếu về "many operators" (nhiều đơn vị vận hành) ngay trước đó.` },
+            { id: `R10`, stem: `10. Which statement best reflects the author's conclusion in paragraph [E]?`, options: [`Vertical farms will replace all grain farms by 2030`, `Vertical farming complements rural agriculture rather than replacing it`, `Indoor farms should focus strictly on corn`, `Urban residents dislike indoor-grown herbs`], answer: 1, explain: `Kết luận ở đoạn [E]: nông nghiệp thẳng đứng là mảnh ghép bổ trợ bền vững chứ không thay thế hoàn toàn nông trại truyền thống.` }
+          ]
+        },
+        {
+          part: 2,
+          title: `Part 2 — The Science of Sleep & Circadian Rhythms (Questions 11–20)`,
+          passageTitle: `The Hidden Clock: Understanding Circadian Rhythms and Sleep`,
+          passageParagraphs: [
+            `[A] For decades, modern work culture celebrated sleeplessness as a badge of dedication. Yet mounting clinical evidence reveals that cutting corners on sleep undermines memory, immune defense, and emotional stability. Central to this biology is the circadian rhythm—an internal 24-hour clock housed in a tiny cluster of brain cells called the suprachiasmatic nucleus (SCN).`,
+            `[B] Light is the primary signal that synchronizes this internal clock with the outside world. When morning sunlight enters the eyes, specialized cells signal the SCN to suppress melatonin—the hormone that promotes drowsiness—and boost alertness. Conversely, as darkness falls, melatonin levels rise steadily, preparing the body for restorative rest. Artificial blue light from screens late at night tricks this ancient mechanism into delaying melatonin release by up to ninety minutes.`,
+            `[C] Sleep itself is not a uniform state of unconsciousness. Every night, a healthy sleeper cycles four to six times through distinct stages lasting roughly ninety minutes each. Light sleep transitions into deep slow-wave sleep, during which the body repairs muscle tissue and clears metabolic waste from the brain. Later cycles spend longer periods in Rapid Eye Movement (REM) sleep, a stage rich in vivid dreams that helps consolidate emotional memories and creative problem-solving.`,
+            `[D] Chronic sleep deprivation disrupts this delicate architecture. Even losing two hours of sleep for several consecutive nights impairs reaction times as severely as moderate alcohol intoxication. Furthermore, people rarely recognize their own cognitive decline: while sleepy volunteers insist they are functioning normally, objective reaction tests tell a very different story.`,
+            `[E] Fortunately, sleep researchers emphasize that consistent habits can restore balance without medication. Waking up at the same hour every day—even on weekends—anchors the circadian clock far more effectively than sleeping in until noon on Sunday. Stepping outside for fifteen minutes of natural daylight each morning, keeping bedrooms cool, and dimming screens an hour before bed give the brain's hidden clock the clear cues it evolved to follow.`
+          ],
+          questions: [
+            { id: `R11`, stem: `11. Where is the body's master 24-hour biological clock located?`, options: [`In the heart muscles`, `In a cluster of brain cells called the SCN`, `Inside the digestive tract`, `Behind the eardrum`], answer: 1, explain: `Đoạn [A]: Đồng hồ sinh học 24 giờ nằm ở cụm tế bào não gọi là SCN.` },
+            { id: `R12`, stem: `12. What effect does morning sunlight have on melatonin?`, options: [`It doubles melatonin production`, `It stops melatonin from being released`, `It converts melatonin into vitamins`, `It has no measurable impact`], answer: 1, explain: `Đoạn [B]: Ánh sáng buổi sáng khiến SCN ức chế (suppress) melatonin giúp tỉnh táo.` },
+            { id: `R13`, stem: `13. How can late-night smartphone use affect sleep timing?`, options: [`It accelerates deep sleep`, `It delays melatonin release by up to 90 minutes`, `It shortens REM dreams to zero`, `It lowers room temperature`], answer: 1, explain: `Đoạn [B]: Ánh sáng xanh nhân tạo làm chậm tiết melatonin tới 90 phút.` },
+            { id: `R14`, stem: `14. Approximately how long is one full sleep cycle?`, options: [`20 minutes`, `45 minutes`, `90 minutes`, `4 hours`], answer: 2, explain: `Đoạn [C]: Mỗi chu kỳ giấc ngủ kéo dài khoảng 90 phút.` },
+            { id: `R15`, stem: `15. Which stage of sleep is primarily responsible for repairing muscle tissue?`, options: [`Deep slow-wave sleep`, `Initial light drowsiness`, `Brief waking intervals`, `Afternoon napping`], answer: 0, explain: `Đoạn [C]: Trong giấc ngủ sâu sóng chậm (deep slow-wave sleep), cơ thể phục hồi mô cơ.` },
+            { id: `R16`, stem: `16. What function is linked to REM sleep in paragraph [C]?`, options: [`Regulating blood pressure`, `Digesting evening meals`, `Consolidating emotional memories and creativity`, `Producing morning cortisol`], answer: 2, explain: `Đoạn [C]: Giấc ngủ REM giúp củng cố ký ức cảm xúc và giải quyết vấn đề sáng tạo.` },
+            { id: `R17`, stem: `17. According to paragraph [D], what is surprising about sleep-deprived volunteers?`, options: [`They perform better on math tests`, `They often fail to realize how impaired they are`, `They sleep less on weekends`, `They recover fully in one hour`], answer: 1, explain: `Đoạn [D]: Người thiếu ngủ thường không nhận ra sự suy giảm nhận thức của bản thân.` },
+            { id: `R18`, stem: `18. The word "anchors" in paragraph [E] is closest in meaning to:`, options: [`Slows down`, `Stabilizes firmly`, `Measures roughly`, `Replaces completely`], answer: 1, explain: `"anchors the circadian clock" nghĩa là neo giữ, ổn định vững chắc đồng hồ sinh học.` },
+            { id: `R19`, stem: `19. Which habit does paragraph [E] recommend against?`, options: [`Getting morning sunlight`, `Keeping the bedroom cool`, `Sleeping in until noon on Sundays`, `Dimming screens before bedtime`], answer: 2, explain: `Đoạn [E] khuyên nên thức dậy cùng giờ mỗi ngày thay vì ngủ nướng tới trưa Chủ nhật.` },
+            { id: `R20`, stem: `20. What is the overall tone of the passage?`, options: [`Humorous and sarcastic`, `Informative and evidence-based`, `Alarmist and pessimistic`, `Poetic and fictional`], answer: 1, explain: `Bài viết mang giọng điệu khoa học, cung cấp thông tin dựa trên bằng chứng nghiên cứu.` }
+          ]
+        },
+        {
+          part: 3,
+          title: `Part 3 — Digital Literacy & Critical Reading (Questions 21–30)`,
+          passageTitle: `Reading Deeply in an Age of Skimming`,
+          passageParagraphs: [
+            `[A] Never before have humans consumed so many written words in a single day. From instant messages and news headlines to social feeds, our eyes dart across screens for hours. Yet literacy researchers observe a paradox: while reading volume has surged, deep comprehension—the ability to follow complex arguments, evaluate evidence, and reflect critically—is quietly eroding.`,
+            `[B] Cognitive neuroscientist Maryanne Wolf explains that reading is not an innate human instinct like spoken language; the brain must build a dedicated "reading circuit" through practice. When we mostly scroll through short digital updates, we train our eyes to skim in an "F-shaped" pattern—reading the top lines carefully and scanning down the left margin for keywords. Over time, this habit carries over even when we sit down with a serious report or textbook.`,
+            `[C] Hyperlinks and embedded notifications further fragment attention. Every underlined link forces the brain to make a micro-decision: click or keep reading? Studies comparing students reading identical texts on paper versus hyperlinked screens found that paper readers recalled sequence and subtle nuances significantly better, largely because physical pages provide spatial landmarks—knowing an important quote sat at the bottom left of a page helps anchor memory.`,
+            `[D] This does not mean digital reading is inherently inferior. Screens offer unmatched accessibility: adjustable font sizes assist readers with low vision, built-in dictionaries speed up foreign-language learning, and searchable archives make cross-referencing effortless. The real challenge lies in "bi-literate" adaptability—knowing when to skim rapidly for facts and when to slow down for deep analysis.`,
+            `[E] Educators are now testing practical strategies to rebuild deep reading stamina. Setting aside twenty distraction-free minutes a day for uninterrupted long-form reading, annotating margins with questions rather than merely highlighting sentences, and summarizing arguments in one's own words help strengthen analytical focus across both print and digital media.`
+          ],
+          questions: [
+            { id: `R21`, stem: `21. What paradox does paragraph [A] highlight?`, options: [`Fewer books are printed each year`, `People read more words daily, yet deep comprehension is declining`, `Young people dislike smartphones`, `News articles have become much longer`], answer: 1, explain: `Đoạn [A]: Khối lượng đọc tăng mạnh nhưng khả năng đọc hiểu sâu lại suy giảm.` },
+            { id: `R22`, stem: `22. According to Maryanne Wolf, how is reading different from spoken language?`, options: [`Reading is older than speech`, `Reading is not innate and requires building a brain circuit`, `Reading uses only the left eye`, `Speech requires formal schooling`], answer: 1, explain: `Đoạn [B]: Đọc không phải bản năng bẩm sinh như nói; não phải rèn luyện mạch đọc.` },
+            { id: `R23`, stem: `23. What characterizes the "F-shaped" reading pattern?`, options: [`Reading every footnote first`, `Reading top lines carefully then scanning the left edge for keywords`, `Reading from bottom to top`, `Listening to audio while reading`], answer: 1, explain: `Đoạn [B]: Đọc kỹ vài dòng đầu rồi lướt dọc lề trái tìm từ khóa.` },
+            { id: `R24`, stem: `24. How do hyperlinks affect reading comprehension?`, options: [`They improve long-term memory`, `They force micro-decisions that interrupt attention`, `They eliminate the need for dictionaries`, `They reduce eye strain`], answer: 1, explain: `Đoạn [C]: Mỗi đường dẫn ép não ra quyết định nhỏ (bấm hay đọc tiếp), làm phân mảnh sự tập trung.` },
+            { id: `R25`, stem: `25. Why did paper readers remember sequence and details better in studies?`, options: [`Paper books have larger fonts`, `Physical pages give spatial landmarks that aid memory`, `Screens are always too bright`, `Paper readers read twice as fast`], answer: 1, explain: `Đoạn [C]: Trang giấy vật lý tạo điểm neo không gian giúp ghi nhớ vị trí thông tin.` },
+            { id: `R26`, stem: `26. Which advantage of digital screens is NOT mentioned in paragraph [D]?`, options: [`Adjustable font sizes`, `Built-in dictionaries`, `Searchable archives`, `Free textbook printing`], answer: 3, explain: `Đoạn [D] nêu cỡ chữ tùy chỉnh, từ điển tích hợp và kho lưu trữ tìm kiếm được; không nhắc in sách miễn phí.` },
+            { id: `R27`, stem: `27. What does "bi-literate adaptability" mean in paragraph [D]?`, options: [`Speaking two foreign languages fluently`, `Switching intentionally between fast skimming and slow deep reading`, `Reading both fiction and poetry`, `Using two monitors simultaneously`], answer: 1, explain: `Đoạn [D]: Biết khi nào nên đọc lướt tìm ý nhanh và khi nào cần chậm lại để phân tích sâu.` },
+            { id: `R28`, stem: `28. The word "eroding" in paragraph [A] is closest in meaning to:`, options: [`Gradually weakening`, `Expanding rapidly`, `Being celebrated`, `Remaining unchanged`], answer: 0, explain: `"eroding" nghĩa là xói mòn, suy yếu dần.` },
+            { id: `R29`, stem: `29. Which annotation method do educators recommend in paragraph [E]?`, options: [`Highlighting every single line`, `Writing questions in the margins`, `Copying paragraphs verbatim`, `Skipping difficult chapters`], answer: 1, explain: `Đoạn [E]: Ghi chú câu hỏi bên lề thay vì chỉ tô màu câu chữ.` },
+            { id: `R30`, stem: `30. What is the main takeaway of paragraph [E]?`, options: [`Schools should ban all tablets`, `Focused daily practice can rebuild deep reading stamina`, `Only printed novels build intelligence`, `Twenty minutes of reading is insufficient`], answer: 1, explain: `Luyện tập 20 phút đọc sâu không xao nhãng mỗi ngày giúp khôi phục sức bền đọc hiểu.` }
+          ]
+        },
+        {
+          part: 4,
+          title: `Part 4 — Ocean Microplastics & Marine Ecosystems (Questions 31–40)`,
+          passageTitle: `Invisible Tides: Microplastics in Marine Food Webs`,
+          passageParagraphs: [
+            `[A] Floating plastic bottles and tangled fishing nets represent only the visible fraction of ocean plastic pollution. Beneath the surface drift trillions of microscopic fragments—known as microplastics—measuring less than five millimeters across. Some originate as microbeads in cosmetics or synthetic fibers shed when fleece jackets are washed; others form when larger bags and containers break apart under sunlight and pounding waves.`,
+            `[B] Once in seawater, microplastics do not remain inert. Within hours, microbes and algae colonize their surfaces, creating a slimy coating called a biofilm. Because this organic film emits chemical scents resembling natural food, tiny marine animals such as zooplankton and filter-feeding mussels mistakenly ingest plastic particles alongside real plankton.`,
+            `[C] The danger intensifies as particles climb the food chain. Small fish consume hundreds of plastic-laden zooplankton, and larger predators—from tuna to seabirds—accumulate both the physical fragments and toxic industrial chemicals attached to them. [■1] Scientists call this process bioaccumulation. [■2] Lab studies show that high microplastic loads can reduce fish growth rates, damage digestive linings, and weaken reproductive success. [■3] However, measuring exact toxicity in wild ocean populations remains tricky because fish face simultaneous threats from warming seas and chemical runoff. [■4]`,
+            `[D] Contrary to early assumptions that plastic stays near the ocean surface, deep-sea expeditions have discovered staggering concentrations of synthetic fibers in abyssal trenches thousands of meters down. Deep ocean currents act like conveyor belts, sweeping microfibers off continental shelves and burying them in seafloor sediments where bottom-dwelling worms and crabs feed.`,
+            `[E] Because filtering microscopic particles from vast open oceans is technically impossible without harming plankton, marine biologists stress upstream prevention. Installing microfiber filters inside household washing machines, phasing out single-use packaging, and redesigning industrial pellets to biodegrade safely offer practical ways to stem the invisible tide before it reaches coastal waters.`
+          ],
+          questions: [
+            { id: `R31`, stem: `31. How are microplastics formally defined by size in paragraph [A]?`, options: [`Larger than five centimeters`, `Smaller than five millimeters`, `Invisible even under microscopes`, `Strictly spherical beads`], answer: 1, explain: `Đoạn [A]: Vi nhựa là các mảnh nhỏ hơn 5 milimét ("measuring less than five millimeters across").` },
+            { id: `R32`, stem: `32. Which everyday household activity contributes synthetic microfibers to waterways?`, options: [`Boiling tap water`, `Washing synthetic fleece jackets`, `Cooking with metal pans`, `Charging electric vehicles`], answer: 1, explain: `Đoạn [A]: Sợi tổng hợp rụng ra khi giặt áo khoác nỉ (fleece jackets).` },
+            { id: `R33`, stem: `33. Why do zooplankton and mussels accidentally eat microplastics?`, options: [`Plastic glows in dark water`, `Biofilms on plastic release scents similar to natural food`, `Plastic tastes sweeter than algae`, `Waves push particles directly into gills`], answer: 1, explain: `Đoạn [B]: Lớp màng sinh học (biofilm) tỏa mùi hóa học giống thức ăn tự nhiên.` },
+            { id: `R34`, stem: `34. The word "inert" in paragraph [B] is closest in meaning to:`, options: [`Chemically inactive and unchanged`, `Extremely heavy`, `Brightly colored`, `Easy to dissolve`], answer: 0, explain: `"inert" nghĩa là trơ, không biến đổi hay tương tác.` },
+            { id: `R35`, stem: `35. Why is it difficult to isolate the exact effect of microplastics on wild fish?`, options: [`Wild fish avoid eating plastic completely`, `Fish are exposed to warming waters and chemical runoff at the same time`, `Microplastics dissolve within two days`, `Predators never eat small fish`], answer: 1, explain: `Đoạn [C]: Cá ngoài tự nhiên đồng thời chịu tác động từ nước biển ấm lên và dòng chảy hóa chất.` },
+            { id: `R36`, stem: `36. Where would the following sentence best fit in paragraph [C]? "As a result, species at the top of the food web carry far higher concentrations than organisms at the base."`, options: [`[■1]`, `[■2]`, `[■3]`, `[■4]`], answer: 1, explain: `Câu này giải thích hệ quả trực tiếp ngay sau câu định nghĩa "Scientists call this process bioaccumulation" tại vị trí [■2].` },
+            { id: `R37`, stem: `37. What earlier belief about ocean plastic did deep-sea expeditions disprove?`, options: [`That plastic originates on land`, `That plastic remains mostly near the ocean surface`, `That currents flow across continents`, `That crabs live on the seafloor`], answer: 1, explain: `Đoạn [D] bác bỏ giả định ban đầu rằng nhựa chỉ nổi gần mặt biển.` },
+            { id: `R38`, stem: `38. What role do deep ocean currents play according to paragraph [D]?`, options: [`They dissolve synthetic fibers`, `They transport microfibers down into deep-sea sediments`, `They push bottles back onto beaches`, `They cool surface plankton`], answer: 1, explain: `Dòng hải lưu sâu hoạt động như băng chuyền đưa sợi vi nhựa xuống trầm tích đáy biển.` },
+            { id: `R39`, stem: `39. Why do biologists oppose filtering microplastics directly out of the open ocean?`, options: [`Ships cannot carry large nets`, `Filtering would accidentally capture and harm vital plankton`, `Saltwater corrodes all filters instantly`, `Microplastics float too fast to catch`], answer: 1, explain: `Đoạn [E]: Việc lọc vi nhựa ngoài đại dương sẽ gây hại cho sinh vật phù du.` },
+            { id: `R40`, stem: `40. Which solution is recommended in paragraph [E]?`, options: [`Building taller coastal seawalls`, `Adding microfiber filters to home washing machines`, `Dumping plastic into deep trenches`, `Banning all seafood consumption`], answer: 1, explain: `Đoạn [E] đề xuất lắp bộ lọc vi sợi trong máy giặt gia đình và giảm bao bì dùng một lần.` }
+          ]
+        }
+      ],
+      writing: [
+        {
+          part: 1,
+          title: `Task 1 — Letter / Email Writing (20 phút đề xuất · Tối thiểu 120 từ)`,
+          minWords: 120,
+          prompt: `You received an email from your English friend, Alex, who is coming to your city next month for a one-week cultural exchange program. Read part of Alex's email below:
+
+"I'm really excited about visiting Vietnam next month! Since this is my first trip, could you suggest where I should stay near the city center? Also, what is the most convenient way to travel around during the day, and which local dishes should I definitely try?"
+
+Write an email responding to Alex. You should write at least 120 words. Do not include your own name or address.`,
+          outlineHint: `Gợi ý cấu trúc Email (Thân mật):
+1. Greeting & Opening: Hỏi thăm, bày tỏ niềm vui đón Alex sang Việt Nam.
+2. Body 1 (Accommodation): Gợi ý khu vực lưu trú thuận tiện gần trung tâm (homestay hoặc khách sạn nhỏ gần công viên/tuyến xe buýt).
+3. Body 2 (Transport): Gợi ý phương tiện đi lại (xe buýt, tàu điện hoặc ứng dụng gọi xe công nghệ tiện lợi, giá rõ ràng).
+4. Body 3 (Local Food): Gợi ý 2–3 món đặc sản địa phương dễ ăn và quán quen.
+5. Closing: Hẹn ngày gặp mặt & ký tên (ví dụ: Best wishes, Minh).`
+        },
+        {
+          part: 2,
+          title: `Task 2 — Academic Essay (40 phút đề xuất · Tối thiểu 250 từ)`,
+          minWords: 250,
+          prompt: `Write an essay to an educated reader on the following topic:
+
+"Some educators believe that online learning platforms with digital resources can completely replace traditional classrooms in the future. Others, however, argue that face-to-face interaction with teachers and classmates remains irreplaceable.
+
+Discuss both views and give your own opinion."
+
+Give reasons for your answer and include any relevant examples from your own knowledge or experience. You should write at least 250 words.`,
+          outlineHint: `Gợi ý cấu trúc Essay (4 đoạn chuẩn VSTEP B2–C1):
+1. Introduction: Paraphrase đề bài + Thesis statement nêu rõ quan điểm cá nhân (học trực tuyến rất hữu ích nhưng mô hình kết hợp - blended learning - mới tối ưu vì tương tác trực tiếp khó thay thế).
+2. Body 1 (Ưu điểm học Online): Linh hoạt thời gian/địa điểm, tiếp cận tài nguyên mở toàn cầu, tiết kiệm chi phí đi lại.
+3. Body 2 (Giá trị không thể thay thế của lớp học truyền thống): Tương tác cảm xúc tức thì với giáo viên, kỹ năng làm việc nhóm và kỷ luật học tập, thực hành thí nghiệm trực tiếp.
+4. Conclusion: Tóm tắt hai chiều và khẳng định lại kết luận.`
+        }
+      ],
+      speaking: [
+        {
+          part: 1,
+          title: `Part 1 — Social Interaction (3 phút)`,
+          prepSeconds: 0,
+          talkSeconds: 180,
+          topics: [
+            {
+              name: `Topic 1: Daily Routines & Free Time`,
+              questions: [
+                `1. What is your favorite part of the day, and why?`,
+                `2. How do you usually spend your weekends with friends or family?`,
+                `3. Has your daily routine changed compared to three years ago?`
+              ]
+            },
+            {
+              name: `Topic 2: Public Transportation & Travel`,
+              questions: [
+                `1. How do you usually commute to school or work?`,
+                `2. Do you prefer traveling by bus or riding a motorbike in the city? Why?`,
+                `3. What improvements would make public transport better in your hometown?`
+              ]
+            }
+          ],
+          sampleNotes: `Trả lời mỗi câu 2–3 câu hoàn chỉnh, nêu ý chính + lý do + ví dụ ngắn.`
+        },
+        {
+          part: 2,
+          title: `Part 2 — Solution Discussion (4 phút: 1 phút chuẩn bị + 3 phút nói)`,
+          prepSeconds: 60,
+          talkSeconds: 180,
+          situation: `Your university volunteer club wants to organize a meaningful weekend event for local residents. Three options are being considered:`,
+          options: [
+            `Planting trees in a neighborhood park`,
+            `Teaching basic English to underprivileged children`,
+            `Organizing a charity book fair on campus`
+          ],
+          question: `Which option do you think is the best choice, and why? Explain why you did not choose the other two.`,
+          sampleNotes: `Chọn 1 phương án tốt nhất (ví dụ: Charity book fair hoặc Teaching basic English), đưa ra 2–3 lý do thuyết phục, và giải thích ngắn gọn vì sao 2 phương án còn lại kém phù hợp hơn (thời tiết, tính bền vững, nguồn lực).`
+        },
+        {
+          part: 3,
+          title: `Part 3 — Topic Development (5 phút: 1 phút chuẩn bị + 4 phút nói)`,
+          prepSeconds: 60,
+          talkSeconds: 240,
+          centralTopic: `Learning a Foreign Language Early Has Many Benefits`,
+          branches: [
+            `Cognitive & memory development`,
+            `Future career opportunities`,
+            `Cross-cultural understanding`,
+            `Your own ideas`
+          ],
+          followUpQuestions: [
+            `1. What is the biggest challenge children face when learning a second language?`,
+            `2. Can translation apps ever replace the need to learn foreign languages?`,
+            `3. Should schools focus more on speaking skills or grammar rules?`
+          ],
+          sampleNotes: `Giới thiệu chủ đề -> triển khai lần lượt 3 nhánh gợi ý + 1 ý riêng -> kết luận ngắn -> trả lời câu hỏi mở rộng.`
+        }
+      ]
+    };
+
+    /* =========================================================================
+       RUNTIME APPLICATION STATE
+       ========================================================================= */
+    const SKILL_ORDER = [`listening`, `reading`, `writing`, `speaking`];
+    const SKILL_LABELS = {
+      listening: `1. Listening (47')`,
+      reading: `2. Reading (60')`,
+      writing: `3. Writing (60')`,
+      speaking: `4. Speaking (12')`
+    };
+
+    let examModule = JSON.parse(JSON.stringify(DEFAULT_EXAM_MODULE));
+
+    let appState = {
+      activeView: `lobby`, // 'lobby' | 'exam' | 'results'
+      examMode: `official`, // 'official' | 'practice'
+      candidate: {
+        fullName: `Nguyễn Minh Anh`,
+        email: `minhanh.vstep@example.com`,
+        account: `VSTEP_TS_001`,
+        examCode: `VS-2026-1219`,
+        photoCaptured: false
+      },
+      currentSkill: `listening`,
+      currentPartIndex: 0,
+      lockedSkills: {
+        listening: false,
+        reading: false,
+        writing: false,
+        speaking: false
+      },
+      skillTimers: {
+        listening: DEFAULT_EXAM_MODULE.durations.listening,
+        reading: DEFAULT_EXAM_MODULE.durations.reading,
+        writing: DEFAULT_EXAM_MODULE.durations.writing,
+        speaking: DEFAULT_EXAM_MODULE.durations.speaking
+      },
+      savedParts: {}, // key: 'listening_0' -> timestamp string
+      answers: {}, // key: 'L1'..'L35', 'R1'..'R40' -> option index 0..3
+      writingTexts: { 0: ``, 1: `` },
+      speakingNotes: { 0: ``, 1: ``, 2: `` },
+      selfScores: { writingT1: 0, writingT2: 0, speaking: 0 },
+      hasActiveProgress: false
+    };
+
+    // Ephemeral runtime handles (not persisted)
+    let examTimerInterval = null;
+    let testAudioInterval = null;
+    let testAudioElapsed = 0;
+    let testAudioPlaying = false;
+    let testAudioSpeed = 1;
+    let testAudioVolume = 0.75;
+
+    let webcamStream = null;
+    let testMediaRecorder = null;
+    let testRecordedChunks = [];
+    let testRecordedBlobUrl = null;
+    let testMicInterval = null;
+    let testMicRecording = false;
+
+    let listeningSpeechActiveTrackId = null;
+    let listeningAudioInterval = null;
+    let listeningElapsedMap = {};
+    let listeningSpeed = 1;
+    let listeningVolume = 0.85;
+    let listeningTranscriptVisible = {};
+
+    let speakingSubTimerInterval = null;
+    let speakingSubTimerRemaining = 0;
+    let speakingSubTimerPhase = `idle`;
+    let speakingRecorder = null;
+    let speakingRecordedUrls = {};
+    let speakingRecordingActive = false;
+
+    let reviewFilter = `all`;
+    let pendingTransitionSkill = null;
+    let readingFontSizePx = 16;
+
+    /* =========================================================================
+       INITIALIZATION & STATE PERSISTENCE (notebookAppApi)
+       ========================================================================= */
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            restoreFromSavedState(saved);
+          }
+        }
+      } catch (err) {
+        // Fallback silently if shim unavailable offline
+      }
+
+      syncLobbyInputsFromState();
+      updateHeaderBadges();
+      updateModuleInfoUI();
+
+      if (appState.hasActiveProgress && appState.activeView === `lobby`) {
+        const banner = document.getElementById(`resume-banner`);
+        if (banner) banner.classList.remove(`hidden`);
+      }
+
+      if (appState.activeView === `exam`) {
+        showView(`exam`);
+        renderExamWorkspace();
+        startSkillCountdown();
+      } else if (appState.activeView === `results`) {
+        showView(`results`);
+        renderResultsView();
+      } else {
+        showView(`lobby`);
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    function restoreFromSavedState(saved) {
+      if (saved.examModule && validateExamModule(saved.examModule).ok) {
+        examModule = saved.examModule;
+      }
+      if (saved.examMode) appState.examMode = saved.examMode;
+      if (saved.candidate) appState.candidate = Object.assign({}, appState.candidate, saved.candidate);
+      if (saved.currentSkill) appState.currentSkill = saved.currentSkill;
+      if (typeof saved.currentPartIndex === `number`) appState.currentPartIndex = saved.currentPartIndex;
+      if (saved.lockedSkills) appState.lockedSkills = Object.assign({}, appState.lockedSkills, saved.lockedSkills);
+      if (saved.skillTimers) appState.skillTimers = Object.assign({}, appState.skillTimers, saved.skillTimers);
+      if (saved.savedParts) appState.savedParts = saved.savedParts;
+      if (saved.answers) appState.answers = saved.answers;
+      if (saved.writingTexts) appState.writingTexts = saved.writingTexts;
+      if (saved.speakingNotes) appState.speakingNotes = saved.speakingNotes;
+      if (saved.selfScores) appState.selfScores = Object.assign({}, appState.selfScores, saved.selfScores);
+      if (saved.activeView) appState.activeView = saved.activeView;
+      if (typeof saved.hasActiveProgress === `boolean`) appState.hasActiveProgress = saved.hasActiveProgress;
+    }
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          const payload = {
+            activeView: appState.activeView,
+            examMode: appState.examMode,
+            candidate: appState.candidate,
+            currentSkill: appState.currentSkill,
+            currentPartIndex: appState.currentPartIndex,
+            lockedSkills: appState.lockedSkills,
+            skillTimers: appState.skillTimers,
+            savedParts: appState.savedParts,
+            answers: appState.answers,
+            writingTexts: appState.writingTexts,
+            speakingNotes: appState.speakingNotes,
+            selfScores: appState.selfScores,
+            hasActiveProgress: appState.hasActiveProgress
+          };
+          // Include custom examModule only if modified from default
+          if (examModule.meta && examModule.meta.id !== DEFAULT_EXAM_MODULE.meta.id) {
+            payload.examModule = examModule;
+          }
+          await window.notebookAppApi.setAppState(payload);
+        }
+      } catch (err) {
+        // Ignore persistence errors in standalone file mode
+      }
+    }
+
+    /* =========================================================================
+       VIEW SWITCHING & HEADER
+       ========================================================================= */
+    function showView(viewName) {
+      appState.activeView = viewName;
+      const lobby = document.getElementById(`view-lobby`);
+      const exam = document.getElementById(`view-exam`);
+      const results = document.getElementById(`view-results`);
+      const resumeBanner = document.getElementById(`resume-banner`);
+
+      if (lobby) lobby.classList.toggle(`hidden`, viewName !== `lobby`);
+      if (exam) exam.classList.toggle(`hidden`, viewName !== `exam`);
+      if (results) results.classList.toggle(`hidden`, viewName !== `results`);
+
+      if (resumeBanner && viewName !== `lobby`) {
+        resumeBanner.classList.add(`hidden`);
+      }
+      updateHeaderBadges();
+    }
+
+    function updateHeaderBadges() {
+      const candBadge = document.getElementById(`header-candidate-badge`);
+      const modeBadge = document.getElementById(`header-mode-badge`);
+      if (candBadge) {
+        candBadge.textContent = `Thí sinh: ${appState.candidate.fullName || `Chưa nhập`} (${appState.candidate.examCode || `N/A`})`;
+      }
+      if (modeBadge) {
+        modeBadge.textContent = appState.examMode === `official` ? `Chế độ: Thi chuẩn` : `Chế độ: Ôn luyện`;
+      }
+    }
+
+    /* =========================================================================
+       LOBBY: CANDIDATE INPUTS, WEBCAM, AUDIO & MIC CHECK
+       ========================================================================= */
+    function syncLobbyInputsFromState() {
+      const f = document.getElementById(`input-fullname`);
+      const e = document.getElementById(`input-email`);
+      const a = document.getElementById(`input-account`);
+      const c = document.getElementById(`input-examcode`);
+      if (f) f.value = appState.candidate.fullName;
+      if (e) e.value = appState.candidate.email;
+      if (a) a.value = appState.candidate.account;
+      if (c) c.value = appState.candidate.examCode;
+
+      const modeOfficial = document.querySelector(`input[name="exam-mode"][value="official"]`);
+      const modePractice = document.querySelector(`input[name="exam-mode"][value="practice"]`);
+      if (modeOfficial && modePractice) {
+        modeOfficial.checked = appState.examMode === `official`;
+        modePractice.checked = appState.examMode === `practice`;
+      }
+      updateModeCards();
+    }
+
+    function syncCandidateField() {
+      const f = document.getElementById(`input-fullname`);
+      const e = document.getElementById(`input-email`);
+      const a = document.getElementById(`input-account`);
+      const c = document.getElementById(`input-examcode`);
+      appState.candidate.fullName = f ? f.value.trim() : ``;
+      appState.candidate.email = e ? e.value.trim() : ``;
+      appState.candidate.account = a ? a.value.trim() : ``;
+      appState.candidate.examCode = c ? c.value.trim() : ``;
+      updateHeaderBadges();
+      persistState();
+    }
+
+    function setExamMode(mode) {
+      appState.examMode = mode;
+      updateModeCards();
+      updateHeaderBadges();
+      persistState();
+    }
+
+    function updateModeCards() {
+      const cOff = document.getElementById(`mode-card-official`);
+      const cPrac = document.getElementById(`mode-card-practice`);
+      if (cOff) cOff.classList.toggle(`option-label--selected`, appState.examMode === `official`);
+      if (cPrac) cPrac.classList.toggle(`option-label--selected`, appState.examMode === `practice`);
+    }
+
+    async function initWebcam() {
+      const status = document.getElementById(`webcam-status`);
+      const video = document.getElementById(`webcam-video`);
+      const captureBtn = document.getElementById(`btn-capture-photo`);
+      const snapshot = document.getElementById(`webcam-snapshot`);
+      if (snapshot) snapshot.style.display = `none`;
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (status) status.textContent = `Trình duyệt hoặc môi trường offline này không hỗ trợ webcam. Bạn có thể bỏ qua bước này.`;
+        return;
+      }
+      try {
+        webcamStream = await navigator.mediaDevices.getUserMedia({ video: true });
+        if (video) {
+          video.srcObject = webcamStream;
+          video.style.display = `block`;
+        }
+        if (captureBtn) captureBtn.classList.remove(`hidden`);
+        if (status) status.textContent = `Đã kết nối webcam thành công. Nhấn "Chụp ảnh" hoặc tiếp tục.`;
+      } catch (err) {
+        if (status) status.textContent = `Không truy cập được camera (bạn có thể nhấn "Bỏ qua bước này" để thi thử ngay).`;
+      }
+    }
+
+    function captureWebcamPhoto() {
+      const video = document.getElementById(`webcam-video`);
+      const snapshot = document.getElementById(`webcam-snapshot`);
+      const status = document.getElementById(`webcam-status`);
+      if (!video || !snapshot) return;
+      const canvas = document.createElement(`canvas`);
+      canvas.width = video.videoWidth || 320;
+      canvas.height = video.videoHeight || 240;
+      const ctx = canvas.getContext(`2d`);
+      if (ctx) {
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        snapshot.src = canvas.toDataURL(`image/png`);
+        snapshot.style.display = `block`;
+        video.style.display = `none`;
+      }
+      stopWebcamTracks();
+      appState.candidate.photoCaptured = true;
+      if (status) status.textContent = `Đã chụp ảnh xác thực thí sinh.`;
+      persistState();
+    }
+
+    function skipWebcamStep() {
+      stopWebcamTracks();
+      const video = document.getElementById(`webcam-video`);
+      const snapshot = document.getElementById(`webcam-snapshot`);
+      const captureBtn = document.getElementById(`btn-capture-photo`);
+      const status = document.getElementById(`webcam-status`);
+      if (video) video.style.display = `none`;
+      if (snapshot) snapshot.style.display = `none`;
+      if (captureBtn) captureBtn.classList.add(`hidden`);
+      if (status) status.textContent = `Đã bỏ qua bước chụp hình (hợp lệ cho chế độ thi thử).`;
+    }
+
+    function stopWebcamTracks() {
+      if (webcamStream) {
+        webcamStream.getTracks().forEach(t => t.stop());
+        webcamStream = null;
+      }
+    }
+
+    /* Audio Check (Web Audio Chime + Web Speech API) */
+    function playChimeTone(freq) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = `sine`;
+        osc.frequency.setValueAtTime(freq || 523.25, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15 * testAudioVolume, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.45);
+      } catch (e) {}
+    }
+
+    function toggleTestAudio() {
+      const btn = document.getElementById(`btn-test-audio`);
+      const caption = document.getElementById(`test-audio-caption`);
+      if (testAudioPlaying) {
+        stopTestAudio();
+        return;
+      }
+      testAudioPlaying = true;
+      if (btn) btn.textContent = `Dừng Audio`;
+      if (caption) caption.textContent = `Đang phát: "Welcome to the VSTEP computer-based test. Please adjust your headphone volume."`;
+      playChimeTone(587.33);
+
+      try {
+        if (`speechSynthesis` in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(`Welcome to the VSTEP computer-based test. Please adjust your headphone volume now.`);
+          utter.lang = `en-US`;
+          utter.rate = testAudioSpeed;
+          utter.volume = testAudioVolume;
+          window.speechSynthesis.speak(utter);
+        }
+      } catch (e) {}
+
+      const totalSec = 8;
+      clearInterval(testAudioInterval);
+      testAudioInterval = setInterval(() => {
+        testAudioElapsed += 1;
+        if (testAudioElapsed > totalSec) {
+          stopTestAudio();
+          testAudioElapsed = 0;
+          updateTestAudioUI(0, totalSec);
+          return;
+        }
+        updateTestAudioUI(testAudioElapsed, totalSec);
+      }, Math.round(1000 / testAudioSpeed));
+    }
+
+    function stopTestAudio() {
+      testAudioPlaying = false;
+      clearInterval(testAudioInterval);
+      try {
+        if (`speechSynthesis` in window) window.speechSynthesis.cancel();
+      } catch (e) {}
+      const btn = document.getElementById(`btn-test-audio`);
+      if (btn) btn.textContent = `Nghe thử Audio`;
+    }
+
+    function updateTestAudioUI(sec, total) {
+      const readout = document.getElementById(`test-audio-time`);
+      const bar = document.getElementById(`test-audio-progress`);
+      if (readout) readout.textContent = `${formatClock(sec)} / ${formatClock(total)}`;
+      if (bar) bar.value = Math.round((sec / total) * 100);
+    }
+
+    function scrubTestAudio(val) {
+      testAudioElapsed = Math.round((Number(val) / 100) * 8);
+      updateTestAudioUI(testAudioElapsed, 8);
+    }
+
+    function changeTestAudioSpeed(val) {
+      testAudioSpeed = Number(val) || 1;
+    }
+
+    function changeTestAudioVolume(val) {
+      testAudioVolume = Number(val) / 100;
+      const lbl = document.getElementById(`test-audio-vol-label`);
+      if (lbl) lbl.textContent = val;
+    }
+
+    /* Mic Check */
+    async function toggleTestMicRecord() {
+      const btn = document.getElementById(`btn-test-record`);
+      const replayBtn = document.getElementById(`btn-test-replay`);
+      const status = document.getElementById(`test-mic-status`);
+      const fill = document.getElementById(`test-mic-meter-fill`);
+
+      if (testMicRecording) {
+        testMicRecording = false;
+        clearInterval(testMicInterval);
+        if (testMediaRecorder && testMediaRecorder.state !== `inactive`) {
+          testMediaRecorder.stop();
+        }
+        if (btn) btn.textContent = `Thu âm`;
+        if (replayBtn) replayBtn.disabled = false;
+        if (fill) fill.style.width = `0%`;
+        if (status) status.textContent = `Đã lưu bản thu thử. Nhấn "Nghe lại" để kiểm tra.`;
+        return;
+      }
+
+      testMicRecording = true;
+      testRecordedChunks = [];
+      if (btn) btn.textContent = `Dừng thu âm`;
+      if (replayBtn) replayBtn.disabled = true;
+
+      let micSeconds = 0;
+      if (status) status.textContent = `Đang thu âm... (00:00)`;
+
+      try {
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          testMediaRecorder = new MediaRecorder(stream);
+          testMediaRecorder.ondataavailable = ev => {
+            if (ev.data.size > 0) testRecordedChunks.push(ev.data);
+          };
+          testMediaRecorder.onstop = () => {
+            stream.getTracks().forEach(t => t.stop());
+            if (testRecordedChunks.length > 0) {
+              const blob = new Blob(testRecordedChunks, { type: `audio/webm` });
+              testRecordedBlobUrl = URL.createObjectURL(blob);
+            }
+          };
+          testMediaRecorder.start();
+        }
+      } catch (err) {
+        testRecordedBlobUrl = null;
+      }
+
+      clearInterval(testMicInterval);
+      testMicInterval = setInterval(() => {
+        micSeconds += 1;
+        if (status) status.textContent = `Đang thu âm... (${formatClock(micSeconds)})`;
+        if (fill) fill.style.width = `${30 + ((micSeconds * 23) % 65)}%`;
+        if (micSeconds >= 10) {
+          toggleTestMicRecord();
+        }
+      }, 1000);
+    }
+
+    function replayTestMic() {
+      const status = document.getElementById(`test-mic-status`);
+      if (testRecordedBlobUrl) {
+        const audio = new Audio(testRecordedBlobUrl);
+        audio.play().catch(() => {});
+        if (status) status.textContent = `Đang phát lại bản thu âm từ micro của bạn...`;
+      } else {
+        playChimeTone(659.25);
+        if (status) status.textContent = `Chế độ mô phỏng offline: đã phát âm báo xác nhận kiểm tra micro.`;
+      }
+    }
+
+    /* =========================================================================
+       MODULAR EXAM BANK MANAGER
+       ========================================================================= */
+    function updateModuleInfoUI() {
+      const titleEl = document.getElementById(`active-module-title`);
+      const statsEl = document.getElementById(`active-module-stats`);
+      const lCount = countQuestionsInSkill(examModule.listening);
+      const rCount = countQuestionsInSkill(examModule.reading);
+      if (titleEl) titleEl.textContent = examModule.meta.title || `Bộ đề VSTEP tùy chỉnh`;
+      if (statsEl) {
+        statsEl.textContent = `${lCount} câu Listening · ${rCount} câu Reading · ${examModule.writing.length} bài Writing · ${examModule.speaking.length} phần Speaking`;
+      }
+    }
+
+    function countQuestionsInSkill(skillArr) {
+      if (!Array.isArray(skillArr)) return 0;
+      let total = 0;
+      skillArr.forEach(part => {
+        if (Array.isArray(part.tracks)) {
+          part.tracks.forEach(tr => {
+            if (Array.isArray(tr.questions)) total += tr.questions.length;
+          });
+        } else if (Array.isArray(part.questions)) {
+          total += part.questions.length;
+        }
+      });
+      return total;
+    }
+
+    function toggleModuleManager() {
+      const panel = document.getElementById(`module-manager-panel`);
+      const ta = document.getElementById(`textarea-exam-json`);
+      const fb = document.getElementById(`module-manager-feedback`);
+      if (!panel) return;
+      panel.classList.toggle(`hidden`);
+      if (!panel.classList.contains(`hidden`) && ta) {
+        ta.value = JSON.stringify(examModule, null, 2);
+        if (fb) fb.textContent = ``;
+      }
+    }
+
+    function validateExamModule(obj) {
+      if (!obj || typeof obj !== `object`) return { ok: false, msg: `Dữ liệu JSON không hợp lệ.` };
+      if (!obj.meta || !Array.isArray(obj.listening) || !Array.isArray(obj.reading) || !Array.isArray(obj.writing) || !Array.isArray(obj.speaking)) {
+        return { ok: false, msg: `Thiếu một trong các khóa bắt buộc: meta, listening, reading, writing, speaking.` };
+      }
+      if (obj.listening.length === 0 || obj.reading.length === 0 || obj.writing.length === 0 || obj.speaking.length === 0) {
+        return { ok: false, msg: `Mỗi kỹ năng phải có ít nhất 1 part.` };
+      }
+      return { ok: true, msg: `Hợp lệ.` };
+    }
+
+    function applyCustomExamJson() {
+      const ta = document.getElementById(`textarea-exam-json`);
+      const fb = document.getElementById(`module-manager-feedback`);
+      if (!ta) return;
+      try {
+        const parsed = JSON.parse(ta.value);
+        const check = validateExamModule(parsed);
+        if (!check.ok) {
+          if (fb) fb.textContent = `Lỗi cấu trúc: ${check.msg}`;
+          return;
+        }
+        examModule = parsed;
+        updateModuleInfoUI();
+        if (fb) fb.textContent = `Đã nạp bộ đề "${examModule.meta.title}" thành công!`;
+        persistState();
+      } catch (err) {
+        if (fb) fb.textContent = `Lỗi cú pháp JSON: ${err.message}`;
+      }
+    }
+
+    function restoreDefaultExamModule() {
+      examModule = JSON.parse(JSON.stringify(DEFAULT_EXAM_MODULE));
+      const ta = document.getElementById(`textarea-exam-json`);
+      const fb = document.getElementById(`module-manager-feedback`);
+      if (ta) ta.value = JSON.stringify(examModule, null, 2);
+      if (fb) fb.textContent = `Đã khôi phục bộ đề mặc định.`;
+      updateModuleInfoUI();
+      persistState();
+    }
+
+    function handleExamFileUpload(input) {
+      const file = input.files && input.files[0];
+      const fb = document.getElementById(`module-manager-feedback`);
+      const ta = document.getElementById(`textarea-exam-json`);
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        if (ta) ta.value = ev.target.result;
+        applyCustomExamJson();
+      };
+      reader.onerror = function () {
+        if (fb) fb.textContent = `Không đọc được file JSON.`;
+      };
+      reader.readAsText(file, `UTF-8`);
+    }
+
+    function downloadCurrentExamJson() {
+      const content = JSON.stringify(examModule, null, 2);
+      const filename = `${(examModule.meta && examModule.meta.id) || `vstep_module`}.json`;
+      triggerSafeDownload(content, `text/plain`, filename);
+    }
+
+    /* =========================================================================
+       EXAM LIFECYCLE & TIMER
+       ========================================================================= */
+    function startNewExam() {
+      syncCandidateField();
+      stopTestAudio();
+      stopWebcamTracks();
+
+      const durations = examModule.durations || DEFAULT_EXAM_MODULE.durations;
+      appState.currentSkill = `listening`;
+      appState.currentPartIndex = 0;
+      appState.lockedSkills = { listening: false, reading: false, writing: false, speaking: false };
+      appState.skillTimers = {
+        listening: durations.listening || 47 * 60,
+        reading: durations.reading || 60 * 60,
+        writing: durations.writing || 60 * 60,
+        speaking: durations.speaking || 12 * 60
+      };
+      appState.savedParts = {};
+      appState.answers = {};
+      appState.writingTexts = { 0: ``, 1: `` };
+      appState.speakingNotes = { 0: ``, 1: ``, 2: `` };
+      appState.selfScores = { writingT1: 0, writingT2: 0, speaking: 0 };
+      appState.hasActiveProgress = true;
+
+      showView(`exam`);
+      renderExamWorkspace();
+      startSkillCountdown();
+      persistState();
+      window.scrollTo({ top: 0, behavior: `smooth` });
+    }
+
+    function resumeSavedExam() {
+      showView(`exam`);
+      renderExamWorkspace();
+      startSkillCountdown();
+    }
+
+    function armResetExam(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Nhấn lại để xác nhận xóa`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Xóa dữ liệu cũ & làm lại`;
+      appState.hasActiveProgress = false;
+      appState.answers = {};
+      appState.savedParts = {};
+      appState.writingTexts = { 0: ``, 1: `` };
+      appState.speakingNotes = { 0: ``, 1: ``, 2: `` };
+      const banner = document.getElementById(`resume-banner`);
+      if (banner) banner.classList.add(`hidden`);
+      persistState();
+    }
+
+    function startSkillCountdown() {
+      clearInterval(examTimerInterval);
+      updateTimerDisplay();
+      examTimerInterval = setInterval(() => {
+        const skill = appState.currentSkill;
+        if (appState.activeView !== `exam`) {
+          clearInterval(examTimerInterval);
+          return;
+        }
+        if (appState.skillTimers[skill] > 0) {
+          appState.skillTimers[skill] -= 1;
+          updateTimerDisplay();
+          if (appState.skillTimers[skill] % 10 === 0) {
+            persistState();
+          }
+        } else {
+          handleSkillTimeExpired();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const display = document.getElementById(`exam-timer-display`);
+      const box = document.getElementById(`timer-box`);
+      const label = document.getElementById(`timer-skill-label`);
+      const sec = appState.skillTimers[appState.currentSkill] || 0;
+      if (display) display.textContent = formatClock(sec);
+      if (label) label.textContent = `Thời gian ${appState.currentSkill.toUpperCase()}`;
+      if (box) box.classList.toggle(`timer-box--urgent`, sec <= 300);
+    }
+
+    function handleSkillTimeExpired() {
+      clearInterval(examTimerInterval);
+      saveCurrentPart(true);
+      stopAllSkillMedia();
+      const idx = SKILL_ORDER.indexOf(appState.currentSkill);
+      if (idx < SKILL_ORDER.length - 1) {
+        appState.lockedSkills[appState.currentSkill] = true;
+        appState.currentSkill = SKILL_ORDER[idx + 1];
+        appState.currentPartIndex = 0;
+        renderExamWorkspace();
+        startSkillCountdown();
+        const fb = document.getElementById(`exam-action-feedback`);
+        if (fb) fb.textContent = `Hết giờ kỹ năng trước! Hệ thống đã tự động khóa và chuyển sang ${appState.currentSkill.toUpperCase()}.`;
+        persistState();
+      } else {
+        finishExamAndGrade();
+      }
+    }
+
+    function debugFastForwardTimer() {
+      appState.skillTimers[appState.currentSkill] = 5;
+      updateTimerDisplay();
+    }
+
+    function stopAllSkillMedia() {
+      try {
+        if (`speechSynthesis` in window) window.speechSynthesis.cancel();
+      } catch (e) {}
+      clearInterval(listeningAudioInterval);
+      listeningSpeechActiveTrackId = null;
+      clearInterval(speakingSubTimerInterval);
+      speakingSubTimerPhase = `idle`;
+      if (speakingRecorder && speakingRecorder.state !== `inactive`) {
+        speakingRecorder.stop();
+      }
+      speakingRecordingActive = false;
+    }
+
+    /* =========================================================================
+       EXAM WORKSPACE RENDERING
+       ========================================================================= */
+    function renderExamWorkspace() {
+      renderSkillStepper();
+      renderPracticeToolbar();
+      renderPartTabs();
+      renderQuestionPalette();
+      renderActiveSkillContent();
+      updatePartSaveBadge();
+      updateContinueButtonLabel();
+      hideConfirmBanner();
+    }
+
+    function renderPracticeToolbar() {
+      const bar = document.getElementById(`practice-toolbar`);
+      if (bar) bar.classList.toggle(`hidden`, appState.examMode !== `practice`);
+    }
+
+    function renderSkillStepper() {
+      const wrap = document.getElementById(`skill-stepper`);
+      if (!wrap) return;
+      wrap.innerHTML = SKILL_ORDER.map(skill => {
+        const isActive = appState.currentSkill === skill;
+        const isLocked = appState.lockedSkills[skill];
+        const cls = isActive ? `skill-step skill-step--active` : isLocked ? `skill-step skill-step--locked` : `skill-step`;
+        const statusText = isActive ? `Đang thi` : isLocked ? `Đã khóa` : `Chưa mở`;
+        const canJump = appState.examMode === `practice` && !isActive;
+        if (canJump) {
+          return `<button type="button" class="${cls}" style="text-align: left; cursor: pointer;" onclick="practiceJumpSkill('${skill}')">
+            <span class="skill-step__title">${SKILL_LABELS[skill]}</span>
+            <span class="skill-step__meta">${statusText} · ${formatClock(appState.skillTimers[skill])}</span>
+          </button>`;
+        }
+        return `<div class="${cls}">
+          <span class="skill-step__title">${SKILL_LABELS[skill]}</span>
+          <span class="skill-step__meta">${statusText}</span>
+        </div>`;
+      }).join(``);
+    }
+
+    function practiceJumpSkill(skill) {
+      if (appState.examMode !== `practice`) return;
+      saveCurrentPart(true);
+      stopAllSkillMedia();
+      appState.currentSkill = skill;
+      appState.currentPartIndex = 0;
+      renderExamWorkspace();
+      startSkillCountdown();
+      persistState();
+    }
+
+    function renderPartTabs() {
+      const wrap = document.getElementById(`part-tabs`);
+      if (!wrap) return;
+      const parts = examModule[appState.currentSkill] || [];
+      wrap.innerHTML = parts.map((p, idx) => {
+        const activeCls = idx === appState.currentPartIndex ? `part-tab part-tab--active` : `part-tab`;
+        const isSaved = Boolean(appState.savedParts[`${appState.currentSkill}_${idx}`]);
+        const mark = isSaved ? ` ✓` : ``;
+        return `<button type="button" class="${activeCls}" onclick="switchPart(${idx})">Part ${idx + 1}${mark}</button>`;
+      }).join(``);
+    }
+
+    function switchPart(idx) {
+      stopAllSkillMedia();
+      appState.currentPartIndex = idx;
+      renderExamWorkspace();
+      persistState();
+    }
+
+    function renderQuestionPalette() {
+      const wrap = document.getElementById(`question-palette-wrap`);
+      const palette = document.getElementById(`question-palette`);
+      if (!wrap || !palette) return;
+
+      const skill = appState.currentSkill;
+      if (skill !== `listening` && skill !== `reading`) {
+        wrap.classList.add(`hidden`);
+        return;
+      }
+      wrap.classList.remove(`hidden`);
+
+      const parts = examModule[skill] || [];
+      let html = ``;
+      let qNum = 0;
+      parts.forEach((part, pIdx) => {
+        const qs = getPartQuestions(skill, part);
+        qs.forEach(q => {
+          qNum += 1;
+          const isAns = typeof appState.answers[q.id] === `number`;
+          const isCurrentPart = pIdx === appState.currentPartIndex;
+          const cls = `q-pill${isAns ? ` q-pill--answered` : ``}${isCurrentPart ? ` q-pill--current` : ``}`;
+          html += `<button type="button" class="${cls}" title="Câu ${qNum} (Part ${pIdx + 1})" onclick="jumpToQuestion(${pIdx}, '${q.id}')">${qNum}</button>`;
+        });
+      });
+      palette.innerHTML = html;
+    }
+
+    function getPartQuestions(skill, part) {
+      if (skill === `listening` && Array.isArray(part.tracks)) {
+        const list = [];
+        part.tracks.forEach(t => {
+          if (Array.isArray(t.questions)) list.push(...t.questions);
+        });
+        return list;
+      }
+      return Array.isArray(part.questions) ? part.questions : [];
+    }
+
+    function jumpToQuestion(partIdx, qId) {
+      if (partIdx !== appState.currentPartIndex) {
+        stopAllSkillMedia();
+        appState.currentPartIndex = partIdx;
+        renderExamWorkspace();
+      }
+      const el = document.getElementById(`qcard_${qId}`);
+      if (el) el.scrollIntoView({ behavior: `smooth`, block: `center` });
+    }
+
+    function renderActiveSkillContent() {
+      const container = document.getElementById(`skill-workspace`);
+      if (!container) return;
+      const skill = appState.currentSkill;
+      if (skill === `listening`) {
+        renderListeningPart(container);
+      } else if (skill === `reading`) {
+        renderReadingPart(container);
+      } else if (skill === `writing`) {
+        renderWritingPart(container);
+      } else if (skill === `speaking`) {
+        renderSpeakingPart(container);
+      }
+    }
+
+    /* ---------------- SKILL 1: LISTENING ---------------- */
+    function renderListeningPart(container) {
+      const part = examModule.listening[appState.currentPartIndex];
+      if (!part) return;
+      const letters = [`A`, `B`, `C`, `D`];
+
+      let html = `
+        <div class="inset" style="margin-bottom: var(--space-md);">
+          <h2 style="margin-bottom: var(--space-xs);">${escapeHtml(part.title)}</h2>
+          <p style="margin: 0;">${escapeHtml(part.instructions)}</p>
+        </div>
+      `;
+
+      part.tracks.forEach(track => {
+        const isPlaying = listeningSpeechActiveTrackId === track.id;
+        const elapsed = listeningElapsedMap[track.id] || 0;
+        const showTrans = Boolean(listeningTranscriptVisible[track.id]);
+        html += `
+          <div class="section-block">
+            <div class="audio-bar" style="margin-bottom: var(--space-md);">
+              <div class="audio-controls-row">
+                <strong>${escapeHtml(track.title)}</strong>
+                <button type="button" class="button button--secondary button--sm" onclick="toggleListeningTrack('${track.id}')">${isPlaying ? `Dừng phát` : `Phát Audio`}</button>
+                <span id="track-time-${track.id}" class="tabular-readout">${formatClock(elapsed)} / ${escapeHtml(track.durationLabel)}</span>
+                <select class="select-control" style="width: auto; min-height: 36px; padding-top: 4px; padding-bottom: 4px;" aria-label="Tốc độ đọc" onchange="setListeningSpeed(this.value)">
+                  <option value="0.85"${listeningSpeed === 0.85 ? ` selected` : ``}>0.85x</option>
+                  <option value="1"${listeningSpeed === 1 ? ` selected` : ``}>1.0x</option>
+                  <option value="1.15"${listeningSpeed === 1.15 ? ` selected` : ``}>1.15x</option>
+                </select>
+                ${appState.examMode === `practice` ? `<button type="button" class="button button--secondary button--sm" onclick="toggleTrackTranscript('${track.id}')">${showTrans ? `Ẩn Transcript` : `Xem Transcript`}</button>` : ``}
+              </div>
+              <div id="track-status-${track.id}" class="field-hint">${isPlaying ? `Đang phát bài nghe bằng bộ tổng hợp giọng nói offline...` : `Nhấn "Phát Audio" để nghe đoạn băng.`}</div>
+              ${(appState.examMode === `practice` && showTrans) ? `<div class="inset" style="background: var(--background); margin-top: var(--space-xs); white-space: pre-line;">${escapeHtml(track.script)}</div>` : ``}
+            </div>
+        `;
+
+        track.questions.forEach(q => {
+          const selected = appState.answers[q.id];
+          html += `
+            <div class="question-card" id="qcard_${q.id}">
+              <div class="question-stem">${escapeHtml(q.stem)}</div>
+              <div class="options-list">
+                ${q.options.map((opt, optIdx) => {
+                  const isSel = selected === optIdx;
+                  return `
+                    <label class="option-label${isSel ? ` option-label--selected` : ``}" id="opt_${q.id}_${optIdx}">
+                      <input type="radio" name="q_${q.id}" value="${optIdx}" ${isSel ? `checked` : ``} onchange="selectMcqAnswer('${q.id}', ${optIdx})">
+                      <span><strong>${letters[optIdx]}.</strong> ${escapeHtml(opt)}</span>
+                    </label>
+                  `;
+                }).join(``)}
+              </div>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function toggleListeningTrack(trackId) {
+      if (listeningSpeechActiveTrackId === trackId) {
+        stopAllSkillMedia();
+        renderActiveSkillContent();
+        return;
+      }
+      stopAllSkillMedia();
+      const part = examModule.listening[appState.currentPartIndex];
+      const track = part && part.tracks.find(t => t.id === trackId);
+      if (!track) return;
+
+      listeningSpeechActiveTrackId = trackId;
+      listeningElapsedMap[trackId] = 0;
+      renderActiveSkillContent();
+
+      try {
+        if (`speechSynthesis` in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(track.script);
+          utter.lang = `en-US`;
+          utter.rate = listeningSpeed;
+          utter.volume = listeningVolume;
+          utter.onend = function () {
+            if (listeningSpeechActiveTrackId === trackId) {
+              listeningSpeechActiveTrackId = null;
+              clearInterval(listeningAudioInterval);
+              renderActiveSkillContent();
+            }
+          };
+          window.speechSynthesis.speak(utter);
+        }
+      } catch (e) {}
+
+      clearInterval(listeningAudioInterval);
+      listeningAudioInterval = setInterval(() => {
+        listeningElapsedMap[trackId] = (listeningElapsedMap[trackId] || 0) + 1;
+        const readout = document.getElementById(`track-time-${trackId}`);
+        if (readout) {
+          readout.textContent = `${formatClock(listeningElapsedMap[trackId])} / ${track.durationLabel}`;
+        }
+      }, 1000);
+    }
+
+    function setListeningSpeed(val) {
+      listeningSpeed = Number(val) || 1;
+    }
+
+    function toggleTrackTranscript(trackId) {
+      listeningTranscriptVisible[trackId] = !listeningTranscriptVisible[trackId];
+      renderActiveSkillContent();
+    }
+
+    /* ---------------- SKILL 2: READING ---------------- */
+    function renderReadingPart(container) {
+      const part = examModule.reading[appState.currentPartIndex];
+      if (!part) return;
+      const letters = [`A`, `B`, `C`, `D`];
+
+      const passageHtml = part.passageParagraphs.map(p => `<p>${escapeHtml(p)}</p>`).join(``);
+      const questionsHtml = part.questions.map(q => {
+        const selected = appState.answers[q.id];
+        return `
+          <div class="question-card" id="qcard_${q.id}">
+            <div class="question-stem">${escapeHtml(q.stem)}</div>
+            <div class="options-list">
+              ${q.options.map((opt, optIdx) => {
+                const isSel = selected === optIdx;
+                return `
+                  <label class="option-label${isSel ? ` option-label--selected` : ``}" id="opt_${q.id}_${optIdx}">
+                    <input type="radio" name="q_${q.id}" value="${optIdx}" ${isSel ? `checked` : ``} onchange="selectMcqAnswer('${q.id}', ${optIdx})">
+                    <span><strong>${letters[optIdx]}.</strong> ${escapeHtml(opt)}</span>
+                  </label>
+                `;
+              }).join(``)}
+            </div>
+          </div>
+        `;
+      }).join(``);
+
+      container.innerHTML = `
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-sm);">
+          <h2 style="margin: 0;">${escapeHtml(part.title)}</h2>
+          <div class="button-row">
+            <button type="button" class="button button--secondary button--sm" onclick="adjustReadingFont(-1)">Cỡ chữ A-</button>
+            <button type="button" class="button button--secondary button--sm" onclick="adjustReadingFont(1)">Cỡ chữ A+</button>
+          </div>
+        </div>
+        <div class="reading-split">
+          <article class="reading-passage" id="reading-passage-pane" style="font-size: ${readingFontSizePx}px;">
+            <h3 style="margin-bottom: var(--space-md);">${escapeHtml(part.passageTitle)}</h3>
+            ${passageHtml}
+          </article>
+          <div class="reading-questions">
+            ${questionsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function adjustReadingFont(delta) {
+      readingFontSizePx = Math.max(14, Math.min(22, readingFontSizePx + delta));
+      const pane = document.getElementById(`reading-passage-pane`);
+      if (pane) pane.style.fontSize = `${readingFontSizePx}px`;
+    }
+
+    function selectMcqAnswer(qId, optIdx) {
+      appState.answers[qId] = optIdx;
+      for (let i = 0; i < 4; i++) {
+        const lbl = document.getElementById(`opt_${qId}_${i}`);
+        if (lbl) lbl.classList.toggle(`option-label--selected`, i === optIdx);
+      }
+      renderQuestionPalette();
+      markUnsavedChange();
+      persistState();
+    }
+
+    /* ---------------- SKILL 3: WRITING ---------------- */
+    function renderWritingPart(container) {
+      const idx = appState.currentPartIndex;
+      const part = examModule.writing[idx];
+      if (!part) return;
+      const text = appState.writingTexts[idx] || ``;
+      const wordCount = countWords(text);
+      const meetsMin = wordCount >= part.minWords;
+
+      container.innerHTML = `
+        <h2 style="margin-bottom: var(--space-md);">${escapeHtml(part.title)}</h2>
+        <div class="writing-grid">
+          <div>
+            <div class="inset" style="white-space: pre-line; margin-bottom: var(--space-md);">${escapeHtml(part.prompt)}</div>
+            ${appState.examMode === `practice` ? `
+              <details class="inset" style="background: var(--background); border: 1px solid var(--outline-variant); border-left: var(--inset-rule);">
+                <summary style="font-weight: 700; cursor: pointer;">Xem gợi ý dàn ý tham khảo</summary>
+                <p style="white-space: pre-line; margin-bottom: 0;">${escapeHtml(part.outlineHint)}</p>
+              </details>
+            ` : ``}
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="writing-editor-${idx}">Bài làm của thí sinh</label>
+            <textarea id="writing-editor-${idx}" class="textarea-control" style="min-height: 360px;" oninput="handleWritingInput(${idx}, this.value)">${escapeHtml(text)}</textarea>
+            <div class="word-counter-bar">
+              <span>Số từ hiện tại: <strong id="writing-wc-${idx}">${wordCount}</strong> / tối thiểu ${part.minWords} từ</span>
+              <span id="writing-badge-${idx}" class="status-tag ${meetsMin ? `status-tag--positive` : `status-tag--warning`}">${meetsMin ? `Đạt độ dài tối thiểu` : `Chưa đủ độ dài`}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleWritingInput(idx, val) {
+      appState.writingTexts[idx] = val;
+      const part = examModule.writing[idx];
+      const wc = countWords(val);
+      const meetsMin = part ? wc >= part.minWords : false;
+      const wcEl = document.getElementById(`writing-wc-${idx}`);
+      const badgeEl = document.getElementById(`writing-badge-${idx}`);
+      if (wcEl) wcEl.textContent = String(wc);
+      if (badgeEl) {
+        badgeEl.textContent = meetsMin ? `Đạt độ dài tối thiểu` : `Chưa đủ độ dài`;
+        badgeEl.className = `status-tag ${meetsMin ? `status-tag--positive` : `status-tag--warning`}`;
+      }
+      markUnsavedChange();
+    }
+
+    /* ---------------- SKILL 4: SPEAKING ---------------- */
+    function renderSpeakingPart(container) {
+      const idx = appState.currentPartIndex;
+      const part = examModule.speaking[idx];
+      if (!part) return;
+      const note = appState.speakingNotes[idx] || ``;
+
+      let promptHtml = ``;
+      if (idx === 0 && Array.isArray(part.topics)) {
+        promptHtml = part.topics.map(t => `
+          <div class="inset" style="margin-bottom: var(--space-md);">
+            <h3 style="margin-bottom: var(--space-xs);">${escapeHtml(t.name)}</h3>
+            <ul style="margin: 0; padding-left: var(--space-lg);">
+              ${t.questions.map(q => `<li>${escapeHtml(q)}</li>`).join(``)}
+            </ul>
+          </div>
+        `).join(``);
+      } else if (idx === 1) {
+        promptHtml = `
+          <div class="inset" style="margin-bottom: var(--space-md);">
+            <p style="margin-top: 0;"><strong>Situation:</strong> ${escapeHtml(part.situation)}</p>
+            <ul style="margin: 0 0 var(--space-sm) 0; padding-left: var(--space-lg);">
+              ${part.options.map(o => `<li><strong>${escapeHtml(o)}</strong></li>`).join(``)}
+            </ul>
+            <p style="margin-bottom: 0;"><strong>Question:</strong> ${escapeHtml(part.question)}</p>
+          </div>
+        `;
+      } else if (idx === 2) {
+        const b = part.branches || [`Idea 1`, `Idea 2`, `Idea 3`, `Your own ideas`];
+        promptHtml = `
+          <div class="inset" style="margin-bottom: var(--space-md);">
+            <p style="margin-top: 0;"><strong>Topic:</strong> ${escapeHtml(part.centralTopic)}</p>
+            <div class="speaking-mindmap">
+              <svg viewBox="0 0 640 220" width="100%" style="max-width: 640px; height: auto; display: block;" aria-hidden="true">
+                <line x1="320" y1="75" x2="110" y2="145" stroke="var(--primary)" stroke-width="2" />
+                <line x1="320" y1="75" x2="250" y2="145" stroke="var(--primary)" stroke-width="2" />
+                <line x1="320" y1="75" x2="390" y2="145" stroke="var(--primary)" stroke-width="2" />
+                <line x1="320" y1="75" x2="530" y2="145" stroke="var(--primary)" stroke-width="2" />
+                <rect x="170" y="16" width="300" height="60" fill="var(--primary)" />
+                <text x="320" y="51" text-anchor="middle" fill="var(--on-primary)" font-size="14" font-weight="700">${escapeHtml(part.centralTopic.slice(0, 38))}</text>
+                <rect x="20" y="145" width="150" height="58" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2" />
+                <text x="95" y="178" text-anchor="middle" fill="var(--on-surface)" font-size="12" font-weight="700">${escapeHtml(b[0].slice(0, 22))}</text>
+                <rect x="180" y="145" width="140" height="58" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2" />
+                <text x="250" y="178" text-anchor="middle" fill="var(--on-surface)" font-size="12" font-weight="700">${escapeHtml(b[1].slice(0, 22))}</text>
+                <rect x="330" y="145" width="140" height="58" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2" />
+                <text x="400" y="178" text-anchor="middle" fill="var(--on-surface)" font-size="12" font-weight="700">${escapeHtml(b[2].slice(0, 22))}</text>
+                <rect x="480" y="145" width="140" height="58" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2" />
+                <text x="550" y="178" text-anchor="middle" fill="var(--on-surface)" font-size="12" font-weight="700">${escapeHtml(b[3].slice(0, 22))}</text>
+              </svg>
+            </div>
+            <p style="margin-bottom: var(--space-xs);"><strong>Follow-up questions:</strong></p>
+            <ul style="margin: 0; padding-left: var(--space-lg);">
+              ${part.followUpQuestions.map(q => `<li>${escapeHtml(q)}</li>`).join(``)}
+            </ul>
+          </div>
+        `;
+      }
+
+      const hasAudioClip = Boolean(speakingRecordedUrls[idx]);
+      container.innerHTML = `
+        <h2 style="margin-bottom: var(--space-md);">${escapeHtml(part.title)}</h2>
+        <div class="writing-grid">
+          <div>
+            ${promptHtml}
+            <div class="field-hint">${escapeHtml(part.sampleNotes || ``)}</div>
+          </div>
+          <div>
+            <div class="audio-bar" style="margin-bottom: var(--space-md);">
+              <strong>Bộ đếm &amp; Ghi âm Part ${idx + 1}</strong>
+              <div class="audio-controls-row">
+                ${part.prepSeconds > 0 ? `<button type="button" class="button button--secondary button--sm" onclick="startSpeakingSubTimer('prep', ${part.prepSeconds})">Bắt đầu chuẩn bị (${formatClock(part.prepSeconds)})</button>` : ``}
+                <button type="button" class="button button--secondary button--sm" onclick="startSpeakingSubTimer('talk', ${part.talkSeconds})">Bắt đầu nói (${formatClock(part.talkSeconds)})</button>
+                <span id="speaking-subtimer-readout" class="tabular-readout">${speakingSubTimerPhase === `idle` ? `Chưa chạy bộ đếm phụ` : `${speakingSubTimerPhase.toUpperCase()}: ${formatClock(speakingSubTimerRemaining)}`}</span>
+              </div>
+              <div class="audio-controls-row">
+                <button type="button" id="btn-spk-rec" class="button button--secondary button--sm" onclick="toggleSpeakingRecord(${idx})">${speakingRecordingActive ? `Dừng thu âm` : `Thu âm bài nói`}</button>
+                <button type="button" id="btn-spk-play" class="button button--secondary button--sm" ${hasAudioClip ? `` : `disabled`} onclick="replaySpeakingRecord(${idx})">Nghe lại bài nói</button>
+                <span id="spk-rec-status" class="field-hint">${hasAudioClip ? `Đã có bản thu cho Part ${idx + 1}.` : `Nhấn "Thu âm bài nói" để ghi lại phần trả lời.`}</span>
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="speaking-notes-${idx}">Ghi chú dàn ý nhanh (Outline notes trong 1 phút chuẩn bị)</label>
+              <textarea id="speaking-notes-${idx}" class="textarea-control" style="min-height: 180px;" oninput="handleSpeakingNoteInput(${idx}, this.value)">${escapeHtml(note)}</textarea>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function startSpeakingSubTimer(phase, seconds) {
+      clearInterval(speakingSubTimerInterval);
+      speakingSubTimerPhase = phase === `prep` ? `Chuẩn bị` : `Đang nói`;
+      speakingSubTimerRemaining = seconds;
+      updateSpeakingSubTimerUI();
+      speakingSubTimerInterval = setInterval(() => {
+        speakingSubTimerRemaining -= 1;
+        if (speakingSubTimerRemaining <= 0) {
+          clearInterval(speakingSubTimerInterval);
+          speakingSubTimerRemaining = 0;
+          playChimeTone(880);
+          speakingSubTimerPhase = `Hết giờ lượt`;
+        }
+        updateSpeakingSubTimerUI();
+      }, 1000);
+    }
+
+    function updateSpeakingSubTimerUI() {
+      const el = document.getElementById(`speaking-subtimer-readout`);
+      if (el) el.textContent = `${speakingSubTimerPhase}: ${formatClock(speakingSubTimerRemaining)}`;
+    }
+
+    async function toggleSpeakingRecord(partIdx) {
+      const btn = document.getElementById(`btn-spk-rec`);
+      const playBtn = document.getElementById(`btn-spk-play`);
+      const status = document.getElementById(`spk-rec-status`);
+
+      if (speakingRecordingActive) {
+        speakingRecordingActive = false;
+        if (speakingRecorder && speakingRecorder.state !== `inactive`) {
+          speakingRecorder.stop();
+        }
+        if (btn) btn.textContent = `Thu âm bài nói`;
+        if (status) status.textContent = `Đã dừng thu âm Part ${partIdx + 1}.`;
+        return;
+      }
+
+      speakingRecordingActive = true;
+      if (btn) btn.textContent = `Dừng thu âm`;
+      if (status) status.textContent = `Đang ghi âm bài nói Part ${partIdx + 1}...`;
+
+      try {
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const chunks = [];
+          speakingRecorder = new MediaRecorder(stream);
+          speakingRecorder.ondataavailable = ev => {
+            if (ev.data.size > 0) chunks.push(ev.data);
+          };
+          speakingRecorder.onstop = () => {
+            stream.getTracks().forEach(t => t.stop());
+            if (chunks.length > 0) {
+              const blob = new Blob(chunks, { type: `audio/webm` });
+              speakingRecordedUrls[partIdx] = URL.createObjectURL(blob);
+              if (playBtn) playBtn.disabled = false;
+            }
+          };
+          speakingRecorder.start();
+        } else {
+          speakingRecordedUrls[partIdx] = `simulated`;
+          if (playBtn) playBtn.disabled = false;
+        }
+      } catch (err) {
+        speakingRecordedUrls[partIdx] = `simulated`;
+        if (playBtn) playBtn.disabled = false;
+        if (status) status.textContent = `Không có quyền micro — đang mô phỏng ghi âm offline.`;
+      }
+    }
+
+    function replaySpeakingRecord(partIdx) {
+      const url = speakingRecordedUrls[partIdx];
+      const status = document.getElementById(`spk-rec-status`);
+      if (url && url !== `simulated`) {
+        const audio = new Audio(url);
+        audio.play().catch(() => {});
+        if (status) status.textContent = `Đang phát lại bản thu âm Part ${partIdx + 1}...`;
+      } else {
+        playChimeTone(523.25);
+        if (status) status.textContent = `Mô phỏng phát lại hoàn tất (đã ghi nhận phần Speaking Part ${partIdx + 1}).`;
+      }
+    }
+
+    function handleSpeakingNoteInput(idx, val) {
+      appState.speakingNotes[idx] = val;
+      markUnsavedChange();
+    }
+
+    /* =========================================================================
+       SAVE PART ("LƯU BÀI") & CONTINUE ("TIẾP TỤC") WORKFLOW
+       ========================================================================= */
+    function markUnsavedChange() {
+      const badge = document.getElementById(`part-save-indicator`);
+      if (badge) {
+        badge.textContent = `Có thay đổi chưa lưu`;
+        badge.className = `status-tag status-tag--warning`;
+      }
+    }
+
+    function updatePartSaveBadge() {
+      const key = `${appState.currentSkill}_${appState.currentPartIndex}`;
+      const savedAt = appState.savedParts[key];
+      const badge = document.getElementById(`part-save-indicator`);
+      if (!badge) return;
+      if (savedAt) {
+        badge.textContent = `Đã lưu lúc ${savedAt}`;
+        badge.className = `status-tag status-tag--positive`;
+      } else {
+        badge.textContent = `Chưa lưu Part này`;
+        badge.className = `status-tag status-tag--neutral`;
+      }
+    }
+
+    function saveCurrentPart(silent) {
+      const now = new Date();
+      const stamp = `${String(now.getHours()).padStart(2, `0`)}:${String(now.getMinutes()).padStart(2, `0`)}:${String(now.getSeconds()).padStart(2, `0`)}`;
+      const key = `${appState.currentSkill}_${appState.currentPartIndex}`;
+      appState.savedParts[key] = stamp;
+      updatePartSaveBadge();
+      renderPartTabs();
+      if (!silent) {
+        const fb = document.getElementById(`exam-action-feedback`);
+        if (fb) fb.textContent = `Đã LƯU BÀI thành công cho ${appState.currentSkill.toUpperCase()} — Part ${appState.currentPartIndex + 1} (${stamp}).`;
+      }
+      persistState();
+    }
+
+    function updateContinueButtonLabel() {
+      const btn = document.getElementById(`btn-continue-exam`);
+      if (!btn) return;
+      const parts = examModule[appState.currentSkill] || [];
+      const isLastPart = appState.currentPartIndex >= parts.length - 1;
+      const skillIdx = SKILL_ORDER.indexOf(appState.currentSkill);
+      const isLastSkill = skillIdx >= SKILL_ORDER.length - 1;
+
+      if (!isLastPart) {
+        btn.textContent = `TIẾP TỤC (Sang Part ${appState.currentPartIndex + 2})`;
+      } else if (!isLastSkill) {
+        btn.textContent = `TIẾP TỤC (Sang ${SKILL_ORDER[skillIdx + 1].toUpperCase()})`;
+      } else {
+        btn.textContent = `HOÀN THÀNH & NỘP BÀI`;
+      }
+    }
+
+    function continueToNextPartOrSkill() {
+      saveCurrentPart(true);
+      const parts = examModule[appState.currentSkill] || [];
+      if (appState.currentPartIndex < parts.length - 1) {
+        stopAllSkillMedia();
+        appState.currentPartIndex += 1;
+        renderExamWorkspace();
+        window.scrollTo({ top: 0, behavior: `smooth` });
+        persistState();
+        return;
+      }
+
+      const skillIdx = SKILL_ORDER.indexOf(appState.currentSkill);
+      const nextSkill = skillIdx < SKILL_ORDER.length - 1 ? SKILL_ORDER[skillIdx + 1] : `results`;
+      showSkillConfirmBanner(nextSkill);
+    }
+
+    function showSkillConfirmBanner(nextSkill) {
+      pendingTransitionSkill = nextSkill;
+      const banner = document.getElementById(`exam-confirm-banner`);
+      const title = document.getElementById(`confirm-banner-title`);
+      const desc = document.getElementById(`confirm-banner-desc`);
+      if (!banner) return;
+
+      if (nextSkill === `results`) {
+        if (title) title.textContent = `Xác nhận nộp toàn bộ bài thi VSTEP`;
+        if (desc) desc.textContent = `Hệ thống sẽ khóa bài làm và tiến hành chấm điểm tự động phần trắc nghiệm ngay lập tức.`;
+      } else {
+        if (title) title.textContent = `Xác nhận chuyển sang kỹ năng ${nextSkill.toUpperCase()}`;
+        if (desc) desc.textContent = appState.examMode === `official`
+          ? `Trong chế độ Thi chuẩn, sau khi chuyển sang ${nextSkill.toUpperCase()}, bạn KHÔNG thể quay lại chỉnh sửa ${appState.currentSkill.toUpperCase()}.`
+          : `Bài làm hiện tại đã được lưu. Nhấn xác nhận để chuyển sang ${nextSkill.toUpperCase()}.`;
+      }
+      banner.classList.remove(`hidden`);
+    }
+
+    function cancelSkillTransition() {
+      pendingTransitionSkill = null;
+      hideConfirmBanner();
+    }
+
+    function hideConfirmBanner() {
+      const banner = document.getElementById(`exam-confirm-banner`);
+      if (banner) banner.classList.add(`hidden`);
+    }
+
+    function confirmSkillTransition() {
+      const target = pendingTransitionSkill;
+      pendingTransitionSkill = null;
+      hideConfirmBanner();
+      stopAllSkillMedia();
+
+      if (!target || target === `results`) {
+        finishExamAndGrade();
+        return;
+      }
+      if (appState.examMode === `official`) {
+        appState.lockedSkills[appState.currentSkill] = true;
+      }
+      appState.currentSkill = target;
+      appState.currentPartIndex = 0;
+      renderExamWorkspace();
+      startSkillCountdown();
+      window.scrollTo({ top: 0, behavior: `smooth` });
+      persistState();
+    }
+
+    function finishExamAndGrade() {
+      clearInterval(examTimerInterval);
+      stopAllSkillMedia();
+      SKILL_ORDER.forEach(s => { appState.lockedSkills[s] = true; });
+      showView(`results`);
+      renderResultsView();
+      persistState();
+      window.scrollTo({ top: 0, behavior: `smooth` });
+    }
+
+    /* =========================================================================
+       AUTO-GRADING & RESULTS REPORT
+       ========================================================================= */
+    function computeSkillMcqStats(skill) {
+      const parts = examModule[skill] || [];
+      const rows = [];
+      let correct = 0;
+      let total = 0;
+      let num = 0;
+
+      parts.forEach((part, pIdx) => {
+        const qs = getPartQuestions(skill, part);
+        qs.forEach(q => {
+          num += 1;
+          total += 1;
+          const userAns = appState.answers[q.id];
+          const isCorrect = userAns === q.answer;
+          if (isCorrect) correct += 1;
+          rows.push({
+            skill,
+            partNum: pIdx + 1,
+            displayNum: num,
+            q,
+            userAns,
+            isCorrect
+          });
+        });
+      });
+
+      const rawTen = total > 0 ? (correct / total) * 10 : 0;
+      const vstepScore = Math.round(rawTen * 2) / 2;
+      return { correct, total, vstepScore, rows };
+    }
+
+    function getCefrClassification(avgScore) {
+      if (avgScore >= 8.5) return `Bậc 5 (C1) — Thành thạo cao cấp`;
+      if (avgScore >= 6.0) return `Bậc 4 (B2) — Trung cao cấp`;
+      if (avgScore >= 4.0) return `Bậc 3 (B1) — Trung cấp`;
+      return `Dưới Bậc 3 (< 4.0) — Chưa đạt B1`;
+    }
+
+    function renderResultsView() {
+      const lStats = computeSkillMcqStats(`listening`);
+      const rStats = computeSkillMcqStats(`reading`);
+
+      const w1 = Number(appState.selfScores.writingT1) || 0;
+      const w2 = Number(appState.selfScores.writingT2) || 0;
+      const wScore = Math.round(((w1 + 2 * w2) / 3) * 2) / 2;
+      const sScore = Math.round((Number(appState.selfScores.speaking) || 0) * 2) / 2;
+
+      const avgRaw = (lStats.vstepScore + rStats.vstepScore + wScore + sScore) / 4;
+      const avgRounded = Math.round(avgRaw * 2) / 2;
+
+      const overallEl = document.getElementById(`result-overall-score`);
+      const rankEl = document.getElementById(`result-cefr-rank`);
+      if (overallEl) overallEl.textContent = `${avgRounded.toFixed(1)} / 10`;
+      if (rankEl) rankEl.textContent = `Xếp loại năng lực VSTEP: ${getCefrClassification(avgRounded)}`;
+
+      const w1Words = countWords(appState.writingTexts[0] || ``);
+      const w2Words = countWords(appState.writingTexts[1] || ``);
+
+      const kpiGrid = document.getElementById(`results-kpi-grid`);
+      if (kpiGrid) {
+        kpiGrid.innerHTML = `
+          <div class="kpi-panel">
+            <div class="kpi-panel__label">1. Listening (Tự động chấm)</div>
+            <div class="kpi-panel__value">${lStats.vstepScore.toFixed(1)} / 10</div>
+            <div class="kpi-panel__desc">Đúng <strong>${lStats.correct} / ${lStats.total}</strong> câu trắc nghiệm</div>
+          </div>
+          <div class="kpi-panel">
+            <div class="kpi-panel__label">2. Reading (Tự động chấm)</div>
+            <div class="kpi-panel__value">${rStats.vstepScore.toFixed(1)} / 10</div>
+            <div class="kpi-panel__desc">Đúng <strong>${rStats.correct} / ${rStats.total}</strong> câu trắc nghiệm</div>
+          </div>
+          <div class="kpi-panel">
+            <div class="kpi-panel__label">3. Writing (Tự đánh giá)</div>
+            <div class="kpi-panel__value">${wScore.toFixed(1)} / 10</div>
+            <div class="kpi-panel__desc">Task 1: ${w1Words} từ · Task 2: ${w2Words} từ</div>
+          </div>
+          <div class="kpi-panel">
+            <div class="kpi-panel__label">4. Speaking (Tự đánh giá)</div>
+            <div class="kpi-panel__value">${sScore.toFixed(1)} / 10</div>
+            <div class="kpi-panel__desc">Hoàn thành 3 parts giao tiếp &amp; trình bày</div>
+          </div>
+        `;
+      }
+
+      const wRev = document.getElementById(`results-writing-review`);
+      if (wRev) {
+        wRev.innerHTML = `
+          <p style="margin: 0 0 var(--space-xs) 0;"><strong>Task 1 (${w1Words} từ):</strong></p>
+          <div style="background: var(--background); border: 1px solid var(--outline-variant); padding: var(--space-sm); margin-bottom: var(--space-sm); white-space: pre-wrap; max-height: 150px; overflow-y: auto;">${escapeHtml(appState.writingTexts[0] || `(Chưa có bài viết)`)}</div>
+          <p style="margin: 0 0 var(--space-xs) 0;"><strong>Task 2 (${w2Words} từ):</strong></p>
+          <div style="background: var(--background); border: 1px solid var(--outline-variant); padding: var(--space-sm); white-space: pre-wrap; max-height: 150px; overflow-y: auto;">${escapeHtml(appState.writingTexts[1] || `(Chưa có bài viết)`)}</div>
+        `;
+      }
+
+      const sRev = document.getElementById(`results-speaking-review`);
+      if (sRev) {
+        sRev.innerHTML = [0, 1, 2].map(i => `
+          <p style="margin: 0 0 var(--space-xs) 0;"><strong>Part ${i + 1} (Ghi chú &amp; Thu âm):</strong> ${speakingRecordedUrls[i] ? `Đã thu âm` : `Chưa có file thu`}</p>
+          <div style="background: var(--background); border: 1px solid var(--outline-variant); padding: var(--space-xs) var(--space-sm); margin-bottom: var(--space-xs); white-space: pre-wrap;">${escapeHtml(appState.speakingNotes[i] || `(Không có ghi chú)`)}</div>
+        `).join(``);
+      }
+
+      const sW1 = document.getElementById(`score-writing-t1`);
+      const sW2 = document.getElementById(`score-writing-t2`);
+      const sSpk = document.getElementById(`score-speaking-overall`);
+      if (sW1) sW1.value = w1;
+      if (sW2) sW2.value = w2;
+      if (sSpk) sSpk.value = sScore;
+
+      renderMcqReviewTable(lStats.rows, rStats.rows);
+    }
+
+    function updateSubjectiveScores() {
+      const sW1 = document.getElementById(`score-writing-t1`);
+      const sW2 = document.getElementById(`score-writing-t2`);
+      const sSpk = document.getElementById(`score-speaking-overall`);
+      appState.selfScores.writingT1 = clampScore(sW1 ? sW1.value : 0);
+      appState.selfScores.writingT2 = clampScore(sW2 ? sW2.value : 0);
+      appState.selfScores.speaking = clampScore(sSpk ? sSpk.value : 0);
+      renderResultsView();
+      persistState();
+    }
+
+    function clampScore(val) {
+      const num = Number(val);
+      if (Number.isNaN(num)) return 0;
+      return Math.max(0, Math.min(10, num));
+    }
+
+    function setReviewFilter(filter) {
+      reviewFilter = filter;
+      const lStats = computeSkillMcqStats(`listening`);
+      const rStats = computeSkillMcqStats(`reading`);
+      renderMcqReviewTable(lStats.rows, rStats.rows);
+    }
+
+    function renderMcqReviewTable(lRows, rRows) {
+      const wrap = document.getElementById(`results-mcq-table-wrap`);
+      if (!wrap) return;
+      const letters = [`A`, `B`, `C`, `D`];
+      let combined = [];
+      if (reviewFilter === `listening`) combined = lRows;
+      else if (reviewFilter === `reading`) combined = rRows;
+      else if (reviewFilter === `wrong`) combined = [...lRows, ...rRows].filter(r => !r.isCorrect);
+      else combined = [...lRows, ...rRows];
+
+      if (combined.length === 0) {
+        wrap.innerHTML = `<div class="inset inset--positive">Không có câu hỏi nào khớp với bộ lọc hiện tại (bạn đã trả lời đúng toàn bộ!).</div>`;
+        return;
+      }
+
+      const tableRows = combined.map(item => {
+        const chosenLetter = typeof item.userAns === `number` ? letters[item.userAns] : `—`;
+        const correctLetter = letters[item.q.answer];
+        const tag = item.isCorrect
+          ? `<span class="status-tag status-tag--positive">Đúng</span>`
+          : `<span class="status-tag status-tag--error">Sai</span>`;
+        return `
+          <tr>
+            <td><strong>${item.skill.toUpperCase()}</strong> P${item.partNum}<br><span class="field-hint">Câu ${item.displayNum}</span></td>
+            <td>
+              <div style="font-weight: 700;">${escapeHtml(item.q.stem)}</div>
+              <div class="field-hint" style="margin-top: 2px;">${escapeHtml(item.q.explain || ``)}</div>
+            </td>
+            <td class="num"><strong>${chosenLetter}</strong></td>
+            <td class="num"><strong>${correctLetter}</strong></td>
+            <td>${tag}</td>
+          </tr>
+        `;
+      }).join(``);
+
+      wrap.innerHTML = `
+        <table class="rubric-table">
+          <thead>
+            <tr>
+              <th>Phần</th>
+              <th>Câu hỏi &amp; Giải thích</th>
+              <th class="num">Chọn</th>
+              <th class="num">Đáp án</th>
+              <th>Kết quả</th>
+            </tr>
+          </thead>
+          <tbody>${tableRows}</tbody>
+        </table>
+      `;
+    }
+
+    function armRestartFromResults(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Nhấn lần nữa để quay về Màn hình thi mới`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Thi lại từ đầu`;
+      appState.hasActiveProgress = false;
+      appState.activeView = `lobby`;
+      showView(`lobby`);
+      persistState();
+      window.scrollTo({ top: 0, behavior: `smooth` });
+    }
+
+    function exportExamReport() {
+      const lStats = computeSkillMcqStats(`listening`);
+      const rStats = computeSkillMcqStats(`reading`);
+      const w1 = Number(appState.selfScores.writingT1) || 0;
+      const w2 = Number(appState.selfScores.writingT2) || 0;
+      const wScore = Math.round(((w1 + 2 * w2) / 3) * 2) / 2;
+      const sScore = Math.round((Number(appState.selfScores.speaking) || 0) * 2) / 2;
+      const avg = Math.round(((lStats.vstepScore + rStats.vstepScore + wScore + sScore) / 4) * 2) / 2;
+
+      const lines = [
+        `PHIẾU KẾT QUẢ THI THỬ VSTEP OFFLINE`,
+        `==================================================`,
+        `Thí sinh: ${appState.candidate.fullName}`,
+        `Tài khoản: ${appState.candidate.account} | Mã lượt thi: ${appState.candidate.examCode}`,
+        `Bộ đề: ${examModule.meta.title}`,
+        `--------------------------------------------------`,
+        `1. Listening: ${lStats.vstepScore.toFixed(1)} / 10 (${lStats.correct}/${lStats.total} câu đúng)`,
+        `2. Reading:   ${rStats.vstepScore.toFixed(1)} / 10 (${rStats.correct}/${rStats.total} câu đúng)`,
+        `3. Writing:   ${wScore.toFixed(1)} / 10 (Tự đánh giá: T1=${w1}, T2=${w2})`,
+        `4. Speaking:  ${sScore.toFixed(1)} / 10 (Tự đánh giá)`,
+        `--------------------------------------------------`,
+        `ĐIỂM TRUNG BÌNH: ${avg.toFixed(1)} / 10`,
+        `XẾP LOẠI: ${getCefrClassification(avg)}`,
+        ``,
+        `--- BÀI VIẾT TASK 1 ---`,
+        appState.writingTexts[0] || `(Trống)`,
+        ``,
+        `--- BÀI VIẾT TASK 2 ---`,
+        appState.writingTexts[1] || `(Trống)`,
+        ``,
+        `--- GHI CHÚ SPEAKING ---`,
+        `Part 1: ${appState.speakingNotes[0] || `(Trống)`}`,
+        `Part 2: ${appState.speakingNotes[1] || `(Trống)`}`,
+        `Part 3: ${appState.speakingNotes[2] || `(Trống)`}`
+      ];
+
+      triggerSafeDownload(lines.join(`\n`), `text/plain`, `VSTEP_KetQua_${appState.candidate.examCode || `Report`}.txt`);
+    }
+
+    function triggerSafeDownload(content, contentType, filename) {
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content,
+          contentType,
+          encoding: `UTF-8`,
+          filename
+        });
+        return;
+      }
+      const blob = new Blob([content], { type: `${contentType};charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement(`a`);
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    /* =========================================================================
+       UTILITIES
+       ========================================================================= */
+    function formatClock(totalSeconds) {
+      const s = Math.max(0, Math.floor(totalSeconds));
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      return `${String(mins).padStart(2, `0`)}:${String(secs).padStart(2, `0`)}`;
+    }
+
+    function countWords(text) {
+      if (!text || !text.trim()) return 0;
+      return text.trim().split(/\s+/).length;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    window.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
